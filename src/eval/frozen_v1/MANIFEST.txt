@@ -1,0 +1,17 @@
+Frozen from git tag detector-published-v1 (commit 8a3703b). Only two kinds of lines differ from the originals: (1) intra-package imports now point at src.eval.frozen_v1.*, (2) the ROOT path line
+in evaluate/eval_fusion_narx/eval_paper_replication/eval_matched_scale gains one dirname() because the copies sit one directory deeper. No detector or evaluation logic changed.
+
+detector_pipeline.py  original(sha256)=d07fae2009073449  frozen_copy(sha256)=db861212a37b48e9
+evaluate.py  original(sha256)=ebc0fba0584370cc  frozen_copy(sha256)=ebc0fba0584370cc
+eval_fusion_narx.py  original(sha256)=a0a8561f7623b57b  frozen_copy(sha256)=ad4f119981bc77b7
+eval_paper_replication.py  original(sha256)=3801479cba6ccbf9  frozen_copy(sha256)=eadccfe67ccff156
+eval_matched_scale.py  original(sha256)=a106d9f77d00f997  frozen_copy(sha256)=3792dae91ffb3b99
+src/models/__init__.py  sha256=e3b0c44298fc1c14  (dependency, not copied)
+src/models/attention_bilstm.py  sha256=36e715b63528a825  (dependency, not copied)
+src/models/cascade_stage2.py  sha256=f946ea874fca1240  (dependency, not copied)
+src/models/fnn.py  sha256=c9e4cbbc7bd8d0f6  (dependency, not copied)
+src/models/fusion_fnn.py  sha256=d75576a1b7fd8b8f  (dependency, not copied)
+src/models/fusion_narx.py  sha256=fd121b974bf68757  (dependency, not copied)
+src/models/lstm_classifier.py  sha256=ecc716e7e3ebc079  (dependency, not copied)
+src/models/narx.py  sha256=a30853cf79b80f6f  (dependency, not copied)
+src/data/dataset.py  sha256=4ad961785c41a1d3  (dependency, not copied)

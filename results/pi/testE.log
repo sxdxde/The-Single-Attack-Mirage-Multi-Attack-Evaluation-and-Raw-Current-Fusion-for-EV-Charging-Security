@@ -1,0 +1,5 @@
+Part 1 equivalence: {"n_samples": 200, "max_abs_yhat_diff": 1.404585596859187e-07, "max_abs_eoe_diff": 1.404585596859187e-07, "max_abs_xb_diff_scaled": 5.5875317372944266e-08, "max_abs_feature_diff_unscaled": 1.445424322454869e-07, "mean_eoe": 0.018138089238167683, "session_starts_recomputed": 3}
+rep 1: features med 0.2283  model_fusion med 0.0654  model_fnn med 0.0341  step_fusion med 0.3123  step_fnn med 0.0357 | T 61.3->63.7 C f=1800.4 MHz thr 0x0/0x0
+rep 2: features med 0.2278  model_fusion med 0.0651  model_fnn med 0.0341  step_fusion med 0.3116  step_fnn med 0.0355 | T 61.8->63.7 C f=1800.5 MHz thr 0x0/0x0
+rep 3: features med 0.2286  model_fusion med 0.0654  model_fnn med 0.0340  step_fusion med 0.3124  step_fnn med 0.0356 | T 61.3->63.7 C f=1800.4 MHz thr 0x0/0x0
+ratios (Fusion-FNN / FNN): {"model_only_median": 1.9166772625463369, "full_step_median": 8.768838150180748, "full_step_mean": 8.352755779903418, "full_step_p99": 12.236258559336449, "features_share_of_fusion_step": 0.7312935014669146, "fusion_step_median_per_5min_interval": 1.0403544444444445e-06}

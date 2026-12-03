@@ -1,0 +1,44 @@
+{
+ "clock_method": "round trip time measured on the Mac clock (Mac sends, Pi echoes, Mac receives); Pi and Mac clocks not compared (Pi clock was about 5 s behind the Mac)",
+ "link": "WiFi (the Mac's hotspot), not Ethernet; path sender -> attacker proxy (localhost) -> Pi and back",
+ "wifi_power_save": "off (iw dev wlan0 get power_save)",
+ "n_runs": 3,
+ "window_steps": 60,
+ "rate_steps_per_s": 20.0,
+ "positions": [
+  {
+   "seed": 42,
+   "category": "detected"
+  },
+  {
+   "seed": 54,
+   "category": "idle"
+  },
+  {
+   "seed": 48,
+   "category": "changed_below_bound"
+  }
+ ],
+ "n_messages": 180,
+ "rtt_median_ms": 6.86145,
+ "rtt_p99_ms": 40.24631700000009,
+ "rtt_mean_ms": 10.100739444444445,
+ "rtt_max_ms": 55.3322,
+ "rtt_min_ms": 2.1602,
+ "lost_at_pi": 0,
+ "lost_echoes": 0,
+ "reordered_at_pi": 0,
+ "reordered_echoes": 0,
+ "detected": [
+  {
+   "seed": 42,
+   "delay_steps": 4.0,
+   "delay_s_nominal": 0.2,
+   "delay_s_measured_mac": 0.207037166
+  }
+ ],
+ "all_flags_identical_to_testC": true,
+ "all_delays_equal_testC": true,
+ "max_eoe_diff_vs_testC": 0.0,
+ "all_throttled_0x0_before_after": true
+}

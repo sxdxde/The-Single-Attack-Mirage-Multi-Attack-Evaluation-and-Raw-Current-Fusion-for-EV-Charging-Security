@@ -1,0 +1,7 @@
+samples=200 sessions=3 unique bins=203 raw samples per bin: min=28 median=76 max=77
+params=201; features rebuilt from raw vs processed CSV: max|diff|=2.351e-07
+scaled x_b rebuilt vs model input x_b (float32): max|diff|=5.588e-08
+laptop yhat range [-0.0274, 0.5689], mean EoE=0.0181
+     5108 B  sha256=59b438cb991498e53a53dec62113f620f2aff795acb45759db7ccf768cd24eac  model_fusion_fnn_s42.npz
+   146080 B  sha256=d476a27519d1c79343e448e63329861bb67745b9380704d4e67d5f036d75a01d  test_data_e.npz
+    15392 B  sha256=72faa2a47868c596e59dca76b13e7e822f548123e77b564931e11a8b333f4c95  reference_e.npz

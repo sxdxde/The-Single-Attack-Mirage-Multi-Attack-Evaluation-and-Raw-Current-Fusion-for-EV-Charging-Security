@@ -1,0 +1,20 @@
+clean-data gap d(t) = |y(t) - E_raw(t)|  (kWh per 5-min step)
+
+ALL clean steps
+  training windows  n=  7842 mean=0.0187 median=0.0000 std=0.0399 p50=0.0000 p90=0.0618 p95=0.0844 p99=0.1278 p99.9=0.5502 max=1.0000
+  estimation windows n=  2822 mean=0.0242 median=0.0000 std=0.0546 p50=0.0000 p90=0.0723 p95=0.0917 p99=0.1521 p99.9=0.7171 max=1.0000
+  pooled            n= 10664 mean=0.0201 median=0.0000 std=0.0443 p50=0.0000 p90=0.0641 p95=0.0862 p99=0.1303 p99.9=0.6079 max=1.0000
+ACTIVE clean steps (y>0.01 or E_raw>0.01): 4488 of 10664 (42.1%)
+  pooled active     n=  4488 mean=0.0478 median=0.0373 std=0.0579 p50=0.0373 p90=0.0890 p95=0.1039 p99=0.2100 p99.9=0.8596 max=1.0000
+relation on active steps: corr(y, E_raw)=0.979; mean(E_raw)/mean(y)=1.116
+
+HALT windows, seeds 42-71 (estimation windows). d_att(t) = |y_att(t) - E_raw(t)|, y_att = 0 inside the window
+  d_att on the CHANGED halt steps: n=   558 mean=0.5119 median=0.5162 std=0.3134 p50=0.5162 p90=0.9792 p95=0.9871 p99=1.0000 p99.9=1.0000 max=1.0000
+  fraction of changed halt steps with d_att above clean-training percentile: p99: 86.9%, p99.9: 49.3%, p100: 0.0%
+  ROC-AUC (clean estimation steps vs changed halt steps): 0.9624
+  ROC-AUC against ACTIVE clean steps only (the harder comparison): 0.9186
+
+Diagnostic detector: flag step if d > T (T = percentile of CLEAN TRAINING d), q=5 sliding persistence, 30 positions (NOT tuned on attacks)
+  T = clean-training p99 (0.1278): mean F1  37.5%  | mean recall  31.2%  | positions with F1=0: 9
+  T = clean-training p99.9 (0.5502): mean F1  20.0%  | mean recall  16.2%  | positions with F1=0: 18
+  T = clean-training p100 (1.0000): mean F1   0.0%  | mean recall   0.0%  | positions with F1=0: 30

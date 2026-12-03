@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EV FDI Detection — MITRE ATT&amp;CK ICS</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg:     #08090f;
+      --panel:  #0d1117;
+      --panel2: #131920;
+      --border: #1c2333;
+      --text:   #cdd5e0;
+      --muted:  #556070;
+      --muted2: #7a8899;
+      --green:  #34d058;
+      --red:    #f05050;
+      --amber:  #c8922a;
+      --blue:   #4da3ff;
+      --purple: #9a74e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter','Segoe UI',system-ui,sans-serif;
+      font-size: 13px; height: 100vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 20px; display: flex; align-items: center;
+      justify-content: space-between; flex-shrink: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .title    { font-size: 13px; font-weight: 600; }
+    .subtitle { font-size: 11px; color: var(--muted2); margin-top: 2px; }
+    .badge {
+      background: #0c1524; border: 1px solid #1a2e4a;
+      border-radius: 4px; padding: 3px 10px;
+      font-size: 10px; font-weight: 700; color: var(--blue);
+      letter-spacing: 0.7px; text-transform: uppercase;
+    }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+
+    /* Tab bar */
+    .tabs {
+      display: flex; gap: 2px; background: var(--panel2);
+      border: 1px solid var(--border); border-radius: 6px; padding: 3px;
+    }
+    .tab {
+      padding: 4px 14px; border-radius: 4px; border: none;
+      font-size: 11px; font-weight: 700; cursor: pointer; letter-spacing: 0.4px;
+      text-transform: uppercase; background: transparent; color: var(--muted2);
+      transition: all 0.15s;
+    }
+    .tab.active { background: var(--blue); color: #08090f; }
+
+    /* Status pill */
+    #pill {
+      display: flex; align-items: center; gap: 7px;
+      padding: 4px 12px; border-radius: 20px; font-size: 11px;
+      font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      background: rgba(52,208,88,0.08); border: 1px solid rgba(52,208,88,0.25);
+      color: var(--green); transition: all 0.3s;
+    }
+    #pill.attack {
+      background: rgba(240,80,80,0.1); border-color: rgba(240,80,80,0.4);
+      color: var(--red); animation: pulse 1s infinite;
+    }
+    #pill.spike {
+      background: rgba(200,146,42,0.08); border-color: rgba(200,146,42,0.3);
+      color: var(--amber);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(240,80,80,.3); }
+      50%      { box-shadow: 0 0 0 5px rgba(240,80,80,0); }
+    }
+
+    /* Simulation tab */
+    #tab-sim { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    #tab-sim.hidden, #tab-docs.hidden { display: none; }
+
+    /* Main grid */
+    .main {
+      flex: 1; display: grid;
+      grid-template-columns: 200px 1fr 220px;
+      overflow: hidden;
+    }
+    .panel {
+      background: var(--panel); border-right: 1px solid var(--border);
+      overflow-y: auto; padding: 14px;
+    }
+    .panel:last-child { border-right: none; border-left: 1px solid var(--border); }
+    .panel-title {
+      font-size: 9px; font-weight: 700; letter-spacing: 1.4px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+
+    /* Stats */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .stat-box {
+      background: var(--panel2); border: 1px solid var(--border);
+      border-radius: 5px; padding: 8px; text-align: center;
+    }
+    .stat-label { font-size: 9px; color: var(--muted); margin-bottom: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .stat-val   { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .green { color: var(--green); } .red { color: var(--red); }
+    .amber { color: var(--amber); } .blue { color: var(--blue); }
+
+    .mrow {
+      display: flex; justify-content: space-between;
+      padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .mrow:last-child { border-bottom: none; }
+    .mrow span:first-child { color: var(--muted2); }
+    .mrow span:last-child  { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .sec { margin-top: 14px; }
+
+    /* MITRE card */
+    .mitre-card {
+      background: var(--panel2); border: 1px solid var(--border);
+      border-radius: 5px; padding: 10px; margin-top: 7px; transition: all 0.3s;
+    }
+    .mitre-card.active {
+      border-color: rgba(240,80,80,0.4); background: rgba(240,80,80,0.04);
+    }
+    .mtid   { font-family: monospace; font-size: 13px; font-weight: 700; color: var(--red); }
+    .mtname { font-size: 12px; font-weight: 600; margin: 3px 0; }
+    .mttac  { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .mtdesc { font-size: 11px; color: var(--muted2); margin-top: 5px; line-height: 1.6; }
+
+    /* Chart */
+    .chart-area {
+      background: var(--bg); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chart-hdr {
+      padding: 9px 14px 6px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border);
+    }
+    .chart-hdr span { font-size: 12px; font-weight: 600; }
+    .legend { display: flex; gap: 12px; font-size: 10px; color: var(--muted2); }
+    .ld { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .chart-wrap { flex: 1; padding: 8px 12px; min-height: 0; position: relative; }
+    canvas { width: 100% !important; height: 100% !important; }
+
+    /* Controls */
+    .ctrl { margin-bottom: 13px; }
+    .clabel {
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: var(--muted2); margin-bottom: 5px;
+    }
+    .clabel span { font-weight: 700; color: var(--text); }
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; height: 3px;
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 2px; outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 12px; height: 12px;
+      border-radius: 50%; background: var(--blue); cursor: pointer; border: 2px solid var(--panel);
+    }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+    .btn {
+      width: 100%; padding: 7px; border: 1px solid var(--border);
+      border-radius: 5px; background: var(--panel2); color: var(--text);
+      font-size: 11px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
+      margin-bottom: 5px; letter-spacing: 0.4px; text-transform: uppercase;
+    }
+    .btn:hover { opacity: 0.75; }
+    .btn.danger  { background: rgba(240,80,80,0.08);  border-color: rgba(240,80,80,0.3);  color: var(--red);   }
+    .btn.primary { background: rgba(77,163,255,0.08); border-color: rgba(77,163,255,0.3); color: var(--blue);  }
+    .btn.success { background: rgba(52,208,88,0.08);  border-color: rgba(52,208,88,0.3);  color: var(--green); }
+
+    /* Log */
+    .log-bar {
+      background: var(--panel); border-top: 1px solid var(--border);
+      flex-shrink: 0; height: 120px; display: flex; flex-direction: column;
+    }
+    .log-hdr {
+      padding: 5px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .log-hdr span { font-size: 9px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); }
+    #log {
+      flex: 1; overflow-y: auto; font-family: 'SF Mono','Fira Code',monospace; font-size: 11px;
+    }
+    #log::-webkit-scrollbar { width: 3px; }
+    #log::-webkit-scrollbar-thumb { background: var(--border); }
+    .le {
+      display: flex; gap: 8px; align-items: center;
+      padding: 2px 16px; border-left: 2px solid transparent;
+    }
+    .le:hover { background: var(--panel2); }
+    .le.atk { border-left-color: var(--red); }
+    .le.spk { border-left-color: var(--amber); }
+    .le-time { color: var(--muted); min-width: 54px; }
+    .le-tag {
+      font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 3px;
+      min-width: 74px; text-align: center; letter-spacing: 0.4px; text-transform: uppercase;
+    }
+    .le-tag.clean    { background: rgba(52,208,88,0.08);  color: var(--green); border: 1px solid rgba(52,208,88,0.2);  }
+    .le-tag.detected { background: rgba(240,80,80,0.1);   color: var(--red);   border: 1px solid rgba(240,80,80,0.25); }
+    .le-tag.attack   { background: rgba(200,146,42,0.08); color: var(--amber); border: 1px solid rgba(200,146,42,0.2); }
+    .le-info { color: var(--muted2); flex: 1; }
+
+    /* Docs tab */
+    #tab-docs {
+      flex: 1; overflow-y: auto; padding: 32px 48px; background: var(--bg);
+    }
+    .doc-grid { display: grid; grid-template-columns: 220px 1fr; gap: 40px; max-width: 1100px; margin: 0 auto; }
+    .doc-nav { position: sticky; top: 0; }
+    .doc-nav-title {
+      font-size: 9px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .doc-nav a {
+      display: block; padding: 5px 10px; font-size: 12px; color: var(--muted2);
+      border-radius: 4px; border-left: 2px solid transparent; text-decoration: none;
+      margin-bottom: 1px; transition: all 0.12s;
+    }
+    .doc-nav a:hover { color: var(--text); background: var(--panel2); }
+    .doc-nav a.active { color: var(--blue); border-left-color: var(--blue); background: rgba(77,163,255,0.05); }
+    .doc-nav-group {
+      font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+      color: var(--muted); padding: 10px 10px 3px; margin-top: 4px;
+    }
+    .doc-sec { margin-bottom: 44px; scroll-margin-top: 20px; }
+    .doc-sec-hdr {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .doc-id {
+      font-family: monospace; font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 4px;
+    }
+    .doc-id.red    { color: var(--red);    background: rgba(240,80,80,0.06);   border: 1px solid rgba(240,80,80,0.2);   }
+    .doc-id.blue   { color: var(--blue);   background: rgba(77,163,255,0.06);  border: 1px solid rgba(77,163,255,0.2);  }
+    .doc-id.purple { color: var(--purple); background: rgba(154,116,224,0.06); border: 1px solid rgba(154,116,224,0.2); }
+    .doc-id.amber  { color: var(--amber);  background: rgba(200,146,42,0.06);  border: 1px solid rgba(200,146,42,0.2);  }
+    .doc-id.green  { color: var(--green);  background: rgba(52,208,88,0.06);   border: 1px solid rgba(52,208,88,0.2);   }
+    .doc-h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .doc-p {
+      font-size: 13px; color: var(--muted2); line-height: 1.8;
+      margin-bottom: 12px; max-width: 700px;
+    }
+    .doc-p strong { color: var(--text); font-weight: 600; }
+    .doc-p code {
+      font-family: monospace; font-size: 11px; background: var(--panel2);
+      border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; color: #6ee7b7;
+    }
+    .callout {
+      background: var(--panel); border: 1px solid var(--border);
+      border-left: 3px solid var(--blue); border-radius: 5px;
+      padding: 11px 14px; margin: 12px 0; max-width: 700px;
+    }
+    .callout.warn { border-left-color: var(--amber); }
+    .callout.danger { border-left-color: var(--red); }
+    .callout-lbl {
+      font-size: 9px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 4px;
+    }
+    .callout.warn .callout-lbl { color: var(--amber); }
+    .callout.danger .callout-lbl { color: var(--red); }
+    .callout p { font-size: 12px; color: var(--muted2); line-height: 1.7; margin: 0; }
+    .doc-table {
+      width: 100%; max-width: 700px; border-collapse: collapse;
+      margin: 12px 0; font-size: 12px;
+    }
+    .doc-table th {
+      text-align: left; font-size: 9px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+      padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--panel);
+    }
+    .doc-table td {
+      padding: 8px 12px; border-bottom: 1px solid var(--border);
+      color: var(--muted2); line-height: 1.6; vertical-align: top;
+    }
+    .doc-table tr:last-child td { border-bottom: none; }
+    .doc-table tr:hover td { background: var(--panel); }
+    .doc-table td:first-child { font-family: monospace; font-size: 11px; color: var(--text); white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div>
+      <div class="title">EV Charging — False Data Injection Detection</div>
+      <div class="subtitle">CUSUM + IQR Detector &middot; MITRE ATT&amp;CK for ICS &middot; ACN-Data-Static</div>
+    </div>
+    <div class="badge">T0836 &middot; Modify Parameter</div>
+  </div>
+  <div class="header-right">
+    <div class="tabs">
+      <button class="tab active" id="btn-sim"  onclick="switchTab('sim')">Simulation</button>
+      <button class="tab"        id="btn-docs" onclick="switchTab('docs')">Documentation</button>
+    </div>
+    <div id="pill"><span class="dot"></span><span id="pill-text">CLEAN</span></div>
+  </div>
+</header>
+
+<!-- Simulation -->
+<div id="tab-sim">
+  <div class="main">
+
+    <!-- Left: stats -->
+    <div class="panel">
+      <div class="panel-title">Detection Statistics</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">True Pos</div><div class="stat-val green" id="s-tp">0</div></div>
+        <div class="stat-box"><div class="stat-label">False Pos</div><div class="stat-val amber" id="s-fp">0</div></div>
+        <div class="stat-box"><div class="stat-label">False Neg</div><div class="stat-val red"   id="s-fn">0</div></div>
+        <div class="stat-box"><div class="stat-label">True Neg</div><div class="stat-val blue"  id="s-tn">0</div></div>
+      </div>
+      <div class="mrow"><span>F1 Score</span>   <span id="s-f1">—</span></div>
+      <div class="mrow"><span>Precision</span>  <span id="s-prec">—</span></div>
+      <div class="mrow"><span>Recall</span>     <span id="s-rec">—</span></div>
+      <div class="mrow"><span>Accuracy</span>   <span id="s-acc">—</span></div>
+      <div class="mrow"><span>Step</span>        <span id="s-step">0</span></div>
+
+      <div class="sec">
+        <div class="panel-title">Active Technique</div>
+        <div class="mitre-card" id="mitre-card">
+          <div style="color:var(--muted);font-size:11px;">No active attack</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="panel-title">CUSUM State</div>
+        <div class="mrow"><span>Accumulator</span><span id="s-cusum">0.0000</span></div>
+        <div class="mrow"><span>Threshold</span>  <span id="s-thresh" style="color:var(--purple)">—</span></div>
+      </div>
+    </div>
+
+    <!-- Centre: chart -->
+    <div class="chart-area">
+      <div class="chart-hdr">
+        <span>Error-on-Estimation (EoE) &middot; Real-Time</span>
+        <div class="legend">
+          <span><span class="ld" style="background:var(--blue)"></span>EoE</span>
+          <span><span class="ld" style="background:var(--amber)"></span>IQR Threshold</span>
+          <span><span class="ld" style="background:var(--purple)"></span>CUSUM Threshold</span>
+          <span><span class="ld" style="background:var(--green)"></span>Clean</span>
+          <span><span class="ld" style="background:var(--amber)"></span>Attack</span>
+          <span><span class="ld" style="background:var(--red)"></span>Detected</span>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    </div>
+
+    <!-- Right: controls -->
+    <div class="panel">
+      <div class="panel-title">Controls</div>
+
+      <div class="ctrl">
+        <div class="clabel">Speed <span id="lbl-speed">10 t/s</span></div>
+        <input type="range" id="sl-speed" min="1" max="60" value="10" oninput="speed=+this.value;document.getElementById('lbl-speed').textContent=this.value+' t/s'">
+      </div>
+
+      <div class="ctrl">
+        <div class="clabel">Attack Intensity &theta; <span id="lbl-theta">20</span></div>
+        <input type="range" id="sl-theta" min="1" max="60" value="20" oninput="theta=+this.value;document.getElementById('lbl-theta').textContent=this.value">
+      </div>
+
+      <div class="ctrl">
+        <div class="clabel">Auto-Attack Prob <span id="lbl-prob">5%</span></div>
+        <input type="range" id="sl-prob" min="0" max="30" value="5" oninput="attackProb=this.value/100;document.getElementById('lbl-prob').textContent=this.value+'%'">
+      </div>
+
+      <hr class="divider">
+      <button class="btn danger"  onclick="injectAttack()">Inject T0836 Attack</button>
+      <button class="btn primary" id="btn-pause" onclick="togglePause()">Pause</button>
+      <button class="btn success" onclick="resetSim()">Reset</button>
+
+      <hr class="divider">
+      <div class="panel-title">Detection Logic</div>
+      <div style="font-size:11px;color:var(--muted2);line-height:1.9;margin-top:4px;">
+        <div><span style="color:var(--purple);font-weight:700;">CUSUM</span> &mdash; accumulates EoE drift, alarms at 5&sigma;</div>
+        <div><span style="color:var(--amber);font-weight:700;">IQR</span> &mdash; 3 consecutive spikes &gt; Q3+3&middot;IQR</div>
+        <div style="color:var(--muted);margin-top:4px;">Detected = CUSUM OR IQR</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="log-bar">
+    <div class="log-hdr">
+      <span>Event Log</span>
+      <span id="log-count" style="font-size:10px;color:var(--muted);font-weight:400;letter-spacing:0;">0 events</span>
+    </div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<!-- Documentation -->
+<div id="tab-docs" class="hidden">
+  <div class="doc-grid">
+
+    <div class="doc-nav">
+      <div class="doc-nav-title">Contents</div>
+      <div class="doc-nav-group">Framework</div>
+      <a href="#mitre"   onclick="navClick(this)">MITRE ATT&amp;CK for ICS</a>
+      <a href="#t0836"   onclick="navClick(this)" class="active">T0836 — Modify Parameter</a>
+      <a href="#tactics" onclick="navClick(this)">ICS Tactics Reference</a>
+      <div class="doc-nav-group">Detection</div>
+      <a href="#fdi"    onclick="navClick(this)">False Data Injection</a>
+      <a href="#eoe"    onclick="navClick(this)">Error-on-Estimation</a>
+      <a href="#cusum"  onclick="navClick(this)">CUSUM Detector</a>
+      <a href="#iqr"    onclick="navClick(this)">IQR Detector</a>
+    </div>
+
+    <div>
+
+      <div class="doc-sec" id="mitre">
+        <div class="doc-sec-hdr">
+          <span class="doc-id blue">Framework</span>
+          <h2 class="doc-h2">MITRE ATT&amp;CK for ICS</h2>
+        </div>
+        <p class="doc-p"><strong>MITRE ATT&amp;CK for ICS</strong> is a knowledge base of adversary tactics, techniques, and procedures targeting Industrial Control Systems. It extends the enterprise ATT&amp;CK matrix to cover operational technology (OT) environments including SCADA, PLCs, RTUs, and field devices in sectors such as energy, water, and transportation.</p>
+        <p class="doc-p">Unlike enterprise techniques, ICS techniques describe attacks that can cause physical consequences — equipment damage, safety failures, or disruption of real-world processes. The matrix covers <strong>12 tactic categories</strong> aligned to the ICS kill chain.</p>
+        <div class="callout">
+          <div class="callout-lbl">In this simulation</div>
+          <p>EV charging station attacks are mapped to the ICS matrix. The primary technique used is <strong>T0836 — Modify Parameter</strong> under the <em>Impair Process Control</em> tactic, demonstrated with a real-time CUSUM + IQR residual detector.</p>
+        </div>
+      </div>
+
+      <div class="doc-sec" id="t0836">
+        <div class="doc-sec-hdr">
+          <span class="doc-id red">T0836</span>
+          <h2 class="doc-h2">Modify Parameter</h2>
+        </div>
+        <p class="doc-p"><strong>T0836 — Modify Parameter</strong> describes adversary actions that alter setpoints, thresholds, or configuration values on controllers to cause unintended physical behaviour. In this simulation, the attacker adds a constant offset &theta; (in equivalent kWh-minutes) to the reported pilot current signal.</p>
+        <div class="callout warn">
+          <div class="callout-lbl">Tactic: Impair Process Control (TA0106)</div>
+          <p>The adversary is not seeking persistence but is actively manipulating the physical process — in this case inflating energy delivery readings to cause overbilling or mask battery degradation.</p>
+        </div>
+        <table class="doc-table">
+          <thead><tr><th>&theta; Value</th><th>Severity</th><th>Detection Latency</th></tr></thead>
+          <tbody>
+            <tr><td>&theta; = 1</td><td>Imperceptible — below noise floor</td><td>30+ steps (likely missed)</td></tr>
+            <tr><td>&theta; = 5</td><td>Subtle — CUSUM accumulation needed</td><td>~6 steps</td></tr>
+            <tr><td>&theta; = 20</td><td>Moderate — clear EoE elevation</td><td>~2 steps</td></tr>
+            <tr><td>&theta; = 60</td><td>Aggressive — immediate IQR spike</td><td>1 step</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-sec" id="tactics">
+        <div class="doc-sec-hdr">
+          <span class="doc-id blue">Reference</span>
+          <h2 class="doc-h2">ICS Tactics Reference</h2>
+        </div>
+        <table class="doc-table">
+          <thead><tr><th>Tactic ID</th><th>Name</th><th>Goal</th></tr></thead>
+          <tbody>
+            <tr><td>TA0108</td><td>Initial Access</td><td>Gain entry to the ICS network</td></tr>
+            <tr><td>TA0104</td><td>Execution</td><td>Run code on ICS devices</td></tr>
+            <tr><td>TA0110</td><td>Persistence</td><td>Maintain presence across reboots</td></tr>
+            <tr><td>TA0103</td><td>Evasion</td><td>Avoid detection by operators</td></tr>
+            <tr><td>TA0107</td><td>Inhibit Response Function</td><td>Prevent safety system response</td></tr>
+            <tr><td>TA0106</td><td>Impair Process Control</td><td>Manipulate physical process — T0836 used here</td></tr>
+            <tr><td>TA0105</td><td>Impact</td><td>Cause damage, denial, or data manipulation</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-sec" id="fdi">
+        <div class="doc-sec-hdr">
+          <span class="doc-id amber">Attack Class</span>
+          <h2 class="doc-h2">False Data Injection (FDI)</h2>
+        </div>
+        <p class="doc-p">A <strong>False Data Injection attack</strong> corrupts sensor measurements or telemetry before they reach the control system or billing platform. In EV charging, the target is typically the pilot current signal or energy meter register. By inflating these values an attacker can cause overbilling, hide battery damage, or generate fraudulent demand signals to grid operators.</p>
+        <div class="callout danger">
+          <div class="callout-lbl">Why FDI evades simple detectors</div>
+          <p>Static threshold detectors fail because FDI attacks can be calibrated to stay within expected measurement variance. Model-based detectors like NARX and BiLSTM compare measurements against a <em>learned dynamic model</em>, making injections far harder to conceal.</p>
+        </div>
+      </div>
+
+      <div class="doc-sec" id="eoe">
+        <div class="doc-sec-hdr">
+          <span class="doc-id green">Metric</span>
+          <h2 class="doc-h2">Error-on-Estimation (EoE)</h2>
+        </div>
+        <p class="doc-p">At each timestep the model produces a one-step-ahead prediction of the pilot current. The EoE is the absolute residual between the observed (possibly injected) measurement and that prediction.</p>
+        <div class="callout">
+          <div class="callout-lbl">Definition</div>
+          <p><code>EoE(t) = | y(t) &minus; y&#770;(t) |</code><br><br>Under normal conditions EoE hovers near zero. Under a T0836 attack it rises proportionally to the injection magnitude &theta;. The chart plots this signal in real time — blue dots are clean, amber indicates active attack, red indicates a confirmed detection.</p>
+        </div>
+      </div>
+
+      <div class="doc-sec" id="cusum">
+        <div class="doc-sec-hdr">
+          <span class="doc-id purple">Detector</span>
+          <h2 class="doc-h2">CUSUM — Cumulative Sum</h2>
+        </div>
+        <p class="doc-p"><strong>CUSUM</strong> accumulates deviations from a reference level over time, making it sensitive to sustained small shifts that point-in-time detectors miss.</p>
+        <div class="callout">
+          <div class="callout-lbl">Algorithm</div>
+          <p><code>S(t) = max(0, S(t&minus;1) + EoE(t) &minus; &mu;)</code><br><br>An alarm fires when <code>S(t) &ge; 5&sigma;</code> of the clean EoE distribution. CUSUM is the primary detector — it reliably catches attacks with &theta; &ge; 5 within a few steps.</p>
+        </div>
+      </div>
+
+      <div class="doc-sec" id="iqr">
+        <div class="doc-sec-hdr">
+          <span class="doc-id amber">Detector</span>
+          <h2 class="doc-h2">IQR — Interquartile Range</h2>
+        </div>
+        <p class="doc-p">The IQR detector flags outlier EoE values using a non-parametric upper bound.</p>
+        <div class="callout">
+          <div class="callout-lbl">Algorithm</div>
+          <p><code>UB = Q3 + 3 &times; IQR</code><br><br>An alarm fires when 3 consecutive timesteps exceed UB. IQR complements CUSUM — it activates immediately on large-magnitude injections (&theta; &ge; 30) where a single step already generates a massive EoE spike.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ── Simulation state ───────────────────────────────────────────────
+let speed = 10, theta = 20, attackProb = 0.05;
+let paused = false, step = 0, logCount = 0;
+let attackRemaining = 0;
+let tp = 0, fp = 0, fn = 0, tn = 0;
+let cusum = 0;
+const MU_CLEAN = 0.002, SIGMA_CLEAN = 0.0015;
+const IQR_K = 3.0, CUSUM_H = 5 * SIGMA_CLEAN;
+const IQR_UB = MU_CLEAN + IQR_K * (SIGMA_CLEAN * 1.35);
+const SPIKE_WIN = [];
+const MAX_PTS = 120, MAX_LOG = 150;
+let timer = null;
+
+// ── Chart ──────────────────────────────────────────────────────────
+const eoeData = [], eoeColors = [], iqrLine = [], cusumLine = [], labels = [];
+const chart = new Chart(document.getElementById("chart").getContext("2d"), {
+  type: "line",
+  data: {
+    labels,
+    datasets: [
+      { label:"EoE", data:eoeData, borderColor:"rgba(77,163,255,0.7)",
+        backgroundColor:"rgba(77,163,255,0.03)", borderWidth:1.2,
+        pointRadius:3, pointBackgroundColor:eoeColors, pointBorderWidth:0,
+        tension:0.25, fill:true, order:2 },
+      { label:"IQR UB", data:iqrLine, borderColor:"rgba(200,146,42,0.55)",
+        borderWidth:1.2, borderDash:[5,3], pointRadius:0, fill:false, order:0 },
+      { label:"CUSUM H", data:cusumLine, borderColor:"rgba(154,116,224,0.5)",
+        borderWidth:1.2, borderDash:[3,4], pointRadius:0, fill:false, order:1 },
+    ],
+  },
+  options: {
+    animation: false, responsive: true, maintainAspectRatio: false,
+    interaction: { mode:"nearest", intersect:false },
+    scales: {
+      x: { grid:{ color:"rgba(28,35,51,0.9)" }, ticks:{ color:"#556070", maxTicksLimit:8, font:{size:10} }, border:{color:"#1c2333"} },
+      y: { grid:{ color:"rgba(28,35,51,0.9)" }, ticks:{ color:"#556070", font:{size:10}, callback:v=>v.toFixed(4) }, border:{color:"#1c2333"}, min:0 },
+    },
+    plugins: {
+      legend: { display:false },
+      tooltip: {
+        backgroundColor:"#131920", borderColor:"#1c2333", borderWidth:1,
+        titleColor:"#cdd5e0", bodyColor:"#7a8899",
+        callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(6)}` },
+      },
+    },
+  },
+});
+
+// ── Noise ──────────────────────────────────────────────────────────
+function randn() {
+  let u=0,v=0;
+  while(!u) u=Math.random();
+  while(!v) v=Math.random();
+  return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v);
+}
+
+// ── One simulation step ────────────────────────────────────────────
+function tick() {
+  step++;
+  const attackActive = attackRemaining > 0;
+  if (attackActive) attackRemaining--;
+
+  // Simulate EoE
+  const baseEoe = Math.abs(MU_CLEAN + randn() * SIGMA_CLEAN * 0.8);
+  const injection = attackActive ? (theta / 60) * 0.04 : 0;
+  const eoe = Math.max(0, baseEoe + injection);
+
+  // CUSUM
+  cusum = Math.max(0, cusum + eoe - MU_CLEAN);
+  const cusumDetected = cusum > CUSUM_H;
+
+  // IQR
+  const isSpike = eoe > IQR_UB;
+  SPIKE_WIN.push(isSpike);
+  if (SPIKE_WIN.length > 3) SPIKE_WIN.shift();
+  const iqrDetected = SPIKE_WIN.length === 3 && SPIKE_WIN.every(Boolean);
+
+  const detected = cusumDetected || iqrDetected;
+  const detMethod = cusumDetected ? "CUSUM" : iqrDetected ? "IQR" : "";
+
+  // Auto-attack
+  if (!attackActive && Math.random() < attackProb / speed) {
+    attackRemaining = Math.floor(speed * 2);
+  }
+
+  // Confusion matrix
+  if (attackActive && detected)      tp++;
+  else if (attackActive && !detected) fn++;
+  else if (!attackActive && detected) fp++;
+  else                                tn++;
+
+  const total = tp + fp + fn + tn;
+  const prec = (tp + fp) > 0 ? tp / (tp + fp) : 0;
+  const rec  = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+  const f1   = (prec + rec) > 0 ? 2 * prec * rec / (prec + rec) : 0;
+  const acc  = total > 0 ? (tp + tn) / total : 0;
+
+  // Chart
+  const color = detected ? "#f05050" : attackActive ? "#c8922a" : "#34d058";
+  labels.push(`t=${step}`);
+  eoeData.push(eoe); eoeColors.push(color);
+  iqrLine.push(IQR_UB); cusumLine.push(CUSUM_H);
+  if (labels.length > MAX_PTS) {
+    labels.shift(); eoeData.shift(); eoeColors.shift(); iqrLine.shift(); cusumLine.shift();
+  }
+  chart.update("none");
+
+  // Status pill
+  const pill = document.getElementById("pill");
+  const pt   = document.getElementById("pill-text");
+  if (detected)          { pill.className="attack"; pt.textContent=`DETECTED [${detMethod}]`; }
+  else if (attackActive) { pill.className="spike";  pt.textContent=`T0836 \u00B7 \u03B8=${theta}`; }
+  else                   { pill.className="";        pt.textContent="CLEAN"; }
+
+  // Stats
+  document.getElementById("s-tp").textContent   = tp;
+  document.getElementById("s-fp").textContent   = fp;
+  document.getElementById("s-fn").textContent   = fn;
+  document.getElementById("s-tn").textContent   = tn;
+  document.getElementById("s-step").textContent = step.toLocaleString();
+  document.getElementById("s-f1").textContent   = total > 0 ? f1.toFixed(4)   : "—";
+  document.getElementById("s-prec").textContent = total > 0 ? prec.toFixed(4) : "—";
+  document.getElementById("s-rec").textContent  = total > 0 ? rec.toFixed(4)  : "—";
+  document.getElementById("s-acc").textContent  = total > 0 ? acc.toFixed(4)  : "—";
+  document.getElementById("s-cusum").textContent  = cusum.toFixed(4);
+  document.getElementById("s-thresh").textContent = CUSUM_H.toFixed(4);
+
+  // MITRE card
+  const card = document.getElementById("mitre-card");
+  if (attackActive) {
+    card.className = "mitre-card active";
+    card.innerHTML = `
+      <div class="mtid">T0836</div>
+      <div class="mtname">Modify Parameter</div>
+      <div class="mttac">Impair Process Control &middot; TA0106</div>
+      <div class="mtdesc">&theta; = ${theta} &middot; Remaining: ${attackRemaining} steps<br>Injecting additive offset into pilot current</div>`;
+  } else {
+    card.className = "mitre-card";
+    card.innerHTML = `<div style="color:var(--muted);font-size:11px;">No active attack</div>`;
+  }
+
+  // Log
+  if (detected || attackActive || step % 15 === 0) {
+    const now = new Date();
+    const pad = n => String(n).padStart(2,"0");
+    const ts  = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    let cls, tagCls, tag, info;
+    if (detected)          { cls="atk"; tagCls="detected"; tag="DETECTED"; info=`${detMethod} \u00B7 EoE=${eoe.toFixed(4)} \u00B7 CUSUM=${cusum.toFixed(4)}`; }
+    else if (attackActive) { cls="spk"; tagCls="attack";   tag="T0836";    info=`Injected \u00B7 EoE=${eoe.toFixed(4)} \u00B7 \u03B8=${theta}`; }
+    else                   { cls="";    tagCls="clean";     tag="CLEAN";    info=`EoE=${eoe.toFixed(4)}`; }
+    const el = document.createElement("div");
+    el.className = `le ${cls}`;
+    el.innerHTML = `<span class="le-time">${ts}</span><span class="le-tag ${tagCls}">${tag}</span><span class="le-info">${info}</span>`;
+    const log = document.getElementById("log");
+    log.insertBefore(el, log.firstChild);
+    logCount++;
+    while (log.children.length > MAX_LOG) log.removeChild(log.lastChild);
+    document.getElementById("log-count").textContent = `${logCount} events`;
+  }
+}
+
+// ── Controls ───────────────────────────────────────────────────────
+function startTimer() {
+  if (timer) clearInterval(timer);
+  timer = setInterval(() => { if (!paused) tick(); }, 1000 / speed);
+}
+
+document.getElementById("sl-speed").addEventListener("input", () => {
+  speed = +document.getElementById("sl-speed").value;
+  startTimer();
+});
+
+function injectAttack() {
+  attackRemaining = Math.max(attackRemaining, Math.floor(speed * 2.5));
+}
+
+function togglePause() {
+  paused = !paused;
+  const btn = document.getElementById("btn-pause");
+  btn.textContent = paused ? "Resume" : "Pause";
+  btn.className   = paused ? "btn success" : "btn primary";
+}
+
+function resetSim() {
+  step = tp = fp = fn = tn = logCount = 0;
+  cusum = 0; attackRemaining = 0;
+  SPIKE_WIN.length = 0;
+  labels.length = eoeData.length = eoeColors.length = iqrLine.length = cusumLine.length = 0;
+  chart.update("none");
+  ["s-tp","s-fp","s-fn","s-tn","s-step"].forEach(id => document.getElementById(id).textContent = "0");
+  ["s-f1","s-prec","s-rec","s-acc"].forEach(id => document.getElementById(id).textContent = "—");
+  document.getElementById("s-cusum").textContent = "0.0000";
+  document.getElementById("log").innerHTML = "";
+  document.getElementById("log-count").textContent = "0 events";
+  document.getElementById("pill").className = "";
+  document.getElementById("pill-text").textContent = "CLEAN";
+  document.getElementById("mitre-card").className = "mitre-card";
+  document.getElementById("mitre-card").innerHTML = `<div style="color:var(--muted);font-size:11px;">No active attack</div>`;
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.getElementById("tab-sim").classList.toggle("hidden",  name !== "sim");
+  document.getElementById("tab-docs").classList.toggle("hidden", name !== "docs");
+  document.getElementById("btn-sim").classList.toggle("active",  name === "sim");
+  document.getElementById("btn-docs").classList.toggle("active", name === "docs");
+}
+
+function navClick(el) {
+  document.querySelectorAll(".doc-nav a").forEach(a => a.classList.remove("active"));
+  el.classList.add("active");
+}
+
+// ── Start ──────────────────────────────────────────────────────────
+startTimer();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+throttled=0x0
+temp=70.6'C
+Power save: off
+C pos 00 seed 42: window [238,298) flags=1 thr before/after=0x0/0x0 T<=71.1C f=1800.4-1800.5MHz
+C pos 01 seed 43: window [1395,1455) flags=31 thr before/after=0x0/0x0 T<=69.1C f=1800.4-1800.5MHz
+C pos 02 seed 44: window [1845,1905) flags=36 thr before/after=0x0/0x0 T<=69.1C f=1800.4-1800.5MHz
+C pos 03 seed 45: window [2562,2622) flags=36 thr before/after=0x0/0x0 T<=69.1C f=1800.4-1800.5MHz
+C pos 04 seed 46: window [1388,1448) flags=29 thr before/after=0x0/0x0 T<=66.7C f=1100.2-1800.5MHz
+C pos 05 seed 47: window [260,320) flags=18 thr before/after=0x0/0x0 T<=65.7C f=600.1-1100.3MHz
+C pos 06 seed 48: window [351,411) flags=0 thr before/after=0x0/0x0 T<=65.2C f=600.2-700.2MHz
+C pos 07 seed 49: window [108,168) flags=18 thr before/after=0x0/0x0 T<=63.7C f=600.1-700.2MHz
+C pos 08 seed 50: window [2163,2223) flags=4 thr before/after=0x0/0x0 T<=65.2C f=600.1-700.2MHz
+C pos 09 seed 51: window [1059,1119) flags=5 thr before/after=0x0/0x0 T<=63.7C f=600.1-700.2MHz
+C pos 10 seed 52: window [2674,2734) flags=29 thr before/after=0x0/0x0 T<=65.7C f=600.1-1800.5MHz
+C pos 11 seed 53: window [2094,2154) flags=0 thr before/after=0x0/0x0 T<=64.2C f=1800.4-1800.5MHz
+C pos 12 seed 54: window [853,913) flags=0 thr before/after=0x0/0x0 T<=64.7C f=1800.4-1800.5MHz
+C pos 13 seed 55: window [2670,2730) flags=29 thr before/after=0x0/0x0 T<=63.3C f=600.1-1800.5MHz
+C pos 14 seed 56: window [1011,1071) flags=0 thr before/after=0x0/0x0 T<=63.3C f=700.2-1800.5MHz
+C pos 15 seed 57: window [171,231) flags=0 thr before/after=0x0/0x0 T<=64.2C f=1100.3-1800.5MHz
+C pos 16 seed 58: window [1409,1469) flags=32 thr before/after=0x0/0x0 T<=64.2C f=600.1-1800.5MHz
+C pos 17 seed 59: window [2184,2244) flags=4 thr before/after=0x0/0x0 T<=66.7C f=1800.4-1800.5MHz
+C pos 18 seed 60: window [474,534) flags=2 thr before/after=0x0/0x0 T<=67.2C f=1800.4-1800.5MHz
+C pos 19 seed 61: window [1166,1226) flags=13 thr before/after=0x0/0x0 T<=65.2C f=1800.4-1800.5MHz
+C pos 20 seed 62: window [1235,1295) flags=0 thr before/after=0x0/0x0 T<=65.2C f=800.2-1800.5MHz
+C pos 21 seed 63: window [1257,1317) flags=0 thr before/after=0x0/0x0 T<=63.7C f=600.2-700.2MHz
+C pos 22 seed 64: window [1409,1469) flags=32 thr before/after=0x0/0x0 T<=63.7C f=600.1-600.2MHz
+C pos 23 seed 65: window [475,535) flags=3 thr before/after=0x0/0x0 T<=62.8C f=600.1-600.2MHz
+C pos 24 seed 66: window [2610,2670) flags=14 thr before/after=0x0/0x0 T<=62.3C f=600.1-600.2MHz
+C pos 25 seed 67: window [2167,2227) flags=4 thr before/after=0x0/0x0 T<=62.3C f=600.1-900.2MHz
+C pos 26 seed 68: window [1343,1403) flags=2 thr before/after=0x0/0x0 T<=62.8C f=600.2-1100.2MHz
+C pos 27 seed 69: window [137,197) flags=0 thr before/after=0x0/0x0 T<=61.8C f=600.1-1800.5MHz
+C pos 28 seed 70: window [1789,1849) flags=10 thr before/after=0x0/0x0 T<=62.8C f=1800.4-1800.5MHz
+C pos 29 seed 71: window [2639,2699) flags=35 thr before/after=0x0/0x0 T<=62.3C f=600.1-1800.4MHz

@@ -1,0 +1,2 @@
+receiver: 5350 bash -c cd ~/proj && setsid nohup python3 pi_receiver.py 9002 > results/pi/testD_receiver.log 2>&1 < /dev/null &
+[00] sender run 0: sent 2822, echoes 2822, lost 0, out-of-order 0 | proxy run 0 seed 42: window [248,288) altered=40 value_changed=5 | 143s

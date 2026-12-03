@@ -1,0 +1,19 @@
+{
+ "run_id": 0,
+ "n_expected": 60,
+ "n_received": 60,
+ "duration_s": 3.4549713134765625,
+ "monitor": {
+  "n": 2,
+  "temp_c_min": 60.3,
+  "temp_c_max": 60.8,
+  "arm_mhz_min": 600.2,
+  "arm_mhz_max": 1800.5,
+  "mem_avail_mb_min": 2784.0,
+  "throttled_values": [
+   "0x0"
+  ],
+  "throttled_ok": true
+ },
+ "peer": "192.168.2.1"
+}

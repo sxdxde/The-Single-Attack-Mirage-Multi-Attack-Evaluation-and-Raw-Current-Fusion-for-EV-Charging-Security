@@ -1,0 +1,22 @@
+# NARX EV FDI Detection Project Dependencies
+#
+# GPU (A100) setup: `torch==2.5.0` from PyPI is CPU-only. Install a CUDA
+# build instead before installing the rest of this file. If your driver
+# is older (e.g. CUDA 11.x, `nvidia-smi` reports "CUDA Version: 11.4"),
+# verified working on our lab A100 (driver 470.74) is:
+#   pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cu118
+# On a newer driver (CUDA 12.x reported by nvidia-smi), use:
+#   pip install torch==2.5.0 --index-url https://download.pytorch.org/whl/cu121
+# Either way, install the rest of this file with the torch line removed
+# (or `pip install -r requirements.txt --no-deps` afterward).
+pandas==2.2.0
+numpy==1.26.4
+torch==2.5.0
+matplotlib==3.8.3
+scikit-learn==1.4.1.post1
+jupyter==1.0.0
+pytest==8.0.0
+# Real-time demo server
+fastapi>=0.103.0
+uvicorn[standard]>=0.23.0
+rich>=13.7.0

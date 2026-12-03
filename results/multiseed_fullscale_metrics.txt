@@ -1,0 +1,106 @@
+====================================================================================================
+  Multi-Seed Training-Noise Sweep -- NARX vs Fusion-NARX vs FNN vs Fusion-FNN, full-archive (3-site) scale, 30 training seeds
+====================================================================================================
+
+  Model                       Accuracy       Precision          Recall   F1 (mean+/-std)   F1 (median)
+----------------------------------------------------------------------------------------------------
+  NARX                  99.43+/-0.01 %  94.90+/-0.11 %  98.99+/-0.09 %   96.90+/-0.08 %       96.91%
+  Fusion-NARX           99.44+/-0.04 %  95.01+/-0.14 %  98.98+/-0.37 %   96.95+/-0.24 %       97.00%
+  FNN                   99.45+/-0.01 %  94.96+/-0.10 %  99.19+/-0.05 %   97.03+/-0.05 %       97.05%
+  Fusion-FNN            99.47+/-0.01 %  95.07+/-0.13 %  99.26+/-0.06 %   97.12+/-0.07 %       97.10%
+
+  Per-seed F1 breakdown (%):
+----------------------------------------------------------------------------------------------------
+  Model                  seed42   seed43   seed44   seed45   seed46   seed47   seed48   seed49   seed50   seed51   seed52   seed53   seed54   seed55   seed56   seed57   seed58   seed59   seed60   seed61   seed62   seed63   seed64   seed65   seed66   seed67   seed68   seed69   seed70   seed71
+  NARX                   96.87%   96.97%   96.76%   96.84%   96.93%   97.01%   96.84%   96.95%   97.00%   96.83%   96.99%   96.96%   96.97%   96.90%   96.93%   96.97%   96.82%   96.81%   96.82%   96.85%   96.93%   96.95%   96.90%   96.78%   96.96%   96.86%   96.81%   97.05%   96.74%   96.95%
+  Fusion-NARX            97.04%   96.89%   97.03%   97.06%   96.84%   97.01%   97.18%   96.95%   97.07%   97.00%   96.96%   97.11%   97.09%   96.70%   97.02%   96.68%   96.99%   97.17%   97.00%   96.96%   96.97%   97.18%   97.11%   96.84%   96.87%   97.05%   97.02%   95.83%   96.99%   96.93%
+  FNN                    96.92%   97.01%   97.07%   97.06%   96.96%   96.99%   97.06%   97.02%   97.06%   97.06%   96.99%   97.07%   97.14%   97.00%   97.09%   96.99%   97.04%   97.05%   97.05%   97.10%   97.03%   97.07%   96.92%   97.05%   96.93%   97.07%   97.00%   96.97%   97.10%   97.07%
+  Fusion-FNN             97.12%   97.14%   97.10%   97.14%   97.19%   97.17%   97.18%   97.24%   97.06%   97.08%   97.20%   97.24%   97.10%   97.27%   97.18%   97.08%   97.10%   97.04%   97.10%   97.06%   97.06%   97.07%   97.16%   97.10%   97.13%   97.21%   97.08%   97.08%   96.99%   96.97%
+
+  --- NARX vs Fusion-NARX: paired significance test (Table III of the paper) ---
+  Per-seed (Fusion-NARX - NARX) F1 difference (pp): +0.17, -0.08, +0.27, +0.21, -0.09, -0.00, +0.34, +0.00, +0.07, +0.17, -0.03, +0.15, +0.12, -0.20, +0.10, -0.30, +0.17, +0.36, +0.18, +0.11, +0.04, +0.22, +0.22, +0.05, -0.09, +0.19, +0.20, -1.22, +0.24, -0.02
+  Mean paired F1 difference: +0.052 pp  (std 0.280 pp)
+  Paired t-test:        t=1.008  p=0.3219  (not significant)
+  Wilcoxon signed-rank: W=113.000  p=0.0128  (significant at alpha=0.05)
+
+  --- FNN vs Fusion-NARX: paired significance test ---
+  Mean paired F1 difference: +0.079 pp  (std 0.227 pp)
+  Paired t-test:        t=1.887  p=0.0693  (not significant)
+  Wilcoxon signed-rank: W=124.000  p=0.0248  (significant at alpha=0.05)
+
+  --- FNN vs NARX: paired significance test (reviewer C5: closes the windowing
+      section's own opening claim with the same rigor applied to Fusion-NARX) ---
+  Mean paired F1 difference: +0.132 pp  (std 0.108 pp)
+  Paired t-test:        t=6.548  p=0.0000  (significant at alpha=0.05)
+  Wilcoxon signed-rank: W=20.000  p=0.0000  (significant at alpha=0.05)
+
+  --- Reviewer C1: Holm-Bonferroni correction across this scale's 6 pairwise tests ---
+  (Combine with the other scale's 6 raw p-values above for the full 12-test
+   family reported in the paper; this block corrects only within this run.)
+    FNN vs NARX, t-test              raw p=0.00000  holm-adjusted p=0.00000  (significant)
+    FNN vs NARX, Wilcoxon            raw p=0.00000  holm-adjusted p=0.00000  (significant)
+    Fusion-NARX vs NARX, Wilcoxon    raw p=0.01283  holm-adjusted p=0.05133  (not significant)
+    FNN vs Fusion-NARX, Wilcoxon     raw p=0.02479  holm-adjusted p=0.07436  (not significant)
+    FNN vs Fusion-NARX, t-test       raw p=0.06927  holm-adjusted p=0.13854  (not significant)
+    Fusion-NARX vs NARX, t-test      raw p=0.32192  holm-adjusted p=0.32192  (not significant)
+
+  --- Reviewer C4: tail risk (operational deployment framing) ---
+  NARX's worst observed seed: 96.74% F1
+  Fraction of Fusion-NARX seeds below NARX's worst seed: 10.0% (3/30)
+  Fraction of FNN seeds below NARX's worst seed: 0.0% (0/30)
+  Fusion-NARX / NARX seed-to-seed F1 std ratio: 3.020x
+
+  --- Reviewer C6: threshold-independent raw separation (ROC-AUC on |EoE|) ---
+  (Answers: is the F1 gap above a genuine estimation-quality difference,
+   or a threshold-placement artifact of Section V-E-3's diagnosed regime?)
+  NARX AUC:        0.997708 +/- 0.000112
+  Fusion-NARX AUC: 0.997805 +/- 0.000213
+  Mean paired AUC difference: +0.00010  (std 0.00026)
+  Paired t-test:        t=2.025  p=0.05212  (not significant)
+  Wilcoxon signed-rank: W=120.000  p=0.01966  (significant at alpha=0.05)
+
+  --- NARX vs Fusion-NARX: clean-data noise-floor mean (Fig. 5 claim, multi-seed check) ---
+  NARX noise-floor mean:        2.160663e-02 +/- 2.00e-03
+  Fusion-NARX noise-floor mean: 2.301354e-02 +/- 5.37e-03
+  Per-seed relative noise-floor reduction (%): -14.3, -4.8, -17.9, -9.2, -35.9, -13.2, +13.9, -9.1, +8.3, +1.9, -15.4, +5.5, +8.4, -34.8, +12.3, -67.7, +22.3, +17.7, +25.8, -45.1, -4.9, +2.0, +13.2, -17.9, -18.4, +13.0, +11.7, -93.8, +20.2, +5.6
+  Mean relative reduction: -7.4%  (std 26.5 pp)
+  Paired t-test:        t=1.324  p=0.1958  (not significant)
+  Wilcoxon signed-rank: W=194.000  p=0.4400  (not significant)
+
+  --- Fusion-FNN (Section V-E.7 follow-up): does the raw-telemetry channel
+      transfer across the bracket boundary onto FNN? ---
+  Per-seed Fusion-FNN F1 (%): 97.12, 97.14, 97.10, 97.14, 97.19, 97.17, 97.18, 97.24, 97.06, 97.08, 97.20, 97.24, 97.10, 97.27, 97.18, 97.08, 97.10, 97.04, 97.10, 97.06, 97.06, 97.07, 97.16, 97.10, 97.13, 97.21, 97.08, 97.08, 96.99, 96.97
+
+  Fusion-FNN vs FNN (PRIMARY TEST):
+    Mean paired F1 difference: +0.090 pp  (std 0.100 pp)
+    Paired t-test:        t=4.825  p=0.00004  (significant at alpha=0.05)
+    Wilcoxon signed-rank: W=53.000  p=0.00008  (significant at alpha=0.05)
+    AUC paired t-test:    t=3.831  p=0.00063  (significant)
+    AUC Wilcoxon:         W=80.000  p=0.00113  (significant)
+
+  Fusion-FNN vs Fusion-NARX (does bracket-M fusion beat bracket-T fusion?):
+    Mean paired F1 difference: +0.169 pp
+    Paired t-test: t=3.670  p=0.00097  (significant)
+    Wilcoxon:      W=41.000  p=0.00002  (significant)
+
+  Fusion-FNN vs NARX (cross-bracket, for completeness):
+    Mean paired F1 difference: +0.222 pp
+    Paired t-test: t=12.889  p=0.00000  (significant)
+    Wilcoxon:      W=0.000  p=0.00000  (significant)
+
+  Tail risk (vs FNN's own worst seed, the relevant bracket-M baseline):
+    FNN's worst observed seed: 96.92% F1
+    Fraction of Fusion-FNN seeds below it: 0.0% (0/30)
+    Fusion-FNN / FNN seed-to-seed F1 std ratio: 1.315x
+
+  Holm-Bonferroni across Fusion-FNN's own test family (8 tests, this scale only):
+    Fusion-FNN vs NARX, t-test         raw p=0.00000  holm-adjusted p=0.00000  (significant)
+    Fusion-FNN vs NARX, Wilcoxon       raw p=0.00000  holm-adjusted p=0.00000  (significant)
+    Fusion-FNN vs Fusion-NARX, Wilcoxon raw p=0.00002  holm-adjusted p=0.00011  (significant)
+    Fusion-FNN vs FNN, t-test          raw p=0.00004  holm-adjusted p=0.00021  (significant)
+    Fusion-FNN vs FNN, Wilcoxon        raw p=0.00008  holm-adjusted p=0.00032  (significant)
+    Fusion-FNN vs FNN, AUC t-test      raw p=0.00063  holm-adjusted p=0.00190  (significant)
+    Fusion-FNN vs Fusion-NARX, t-test  raw p=0.00097  holm-adjusted p=0.00195  (significant)
+    Fusion-FNN vs FNN, AUC Wilcoxon    raw p=0.00113  holm-adjusted p=0.00195  (significant)
+
+====================================================================================================

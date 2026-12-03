@@ -1,0 +1,18 @@
+Prevalence sweep, seed-42 estimators; mean over attack seeds [42, 43, 44]
+ density mode            model             F1    Prec     Rec
+    0.01 adaptive        NARX          59.72%  77.65%  48.57%
+    0.01 adaptive        Fusion-FNN    33.94%  73.86%  22.07%
+    0.01 static-fallback NARX          48.47%  41.05%  59.17%
+    0.01 static-fallback Fusion-FNN    69.47%  86.50%  58.04%
+    0.05 adaptive        NARX          62.17%  94.77%  46.27%
+    0.05 adaptive        Fusion-FNN    74.48%  95.17%  61.19%
+    0.05 static-fallback NARX          67.96%  77.81%  60.33%
+    0.05 static-fallback Fusion-FNN    73.35%  96.79%  59.06%
+    0.10 adaptive        NARX          96.85%  94.84%  98.95%
+    0.10 adaptive        Fusion-FNN    97.10%  95.01%  99.28%
+    0.10 static-fallback NARX          71.79%  87.33%  60.95%
+    0.10 static-fallback Fusion-FNN    74.36%  98.22%  59.82%
+    0.20 adaptive        NARX          96.84%  94.17%  99.65%
+    0.20 adaptive        Fusion-FNN    97.42%  95.30%  99.63%
+    0.20 static-fallback NARX          75.16%  93.20%  62.97%
+    0.20 static-fallback Fusion-FNN    76.17%  99.00%  61.90%

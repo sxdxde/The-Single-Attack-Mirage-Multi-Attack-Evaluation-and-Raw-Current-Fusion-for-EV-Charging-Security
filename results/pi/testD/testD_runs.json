@@ -1,0 +1,68 @@
+[
+ {
+  "k": 0,
+  "seed": 42,
+  "attempt": 0,
+  "throttled_before": "0x0",
+  "throttled_after": "0x0",
+  "monitor": {
+   "n": 2,
+   "temp_c_min": 60.3,
+   "temp_c_max": 60.8,
+   "arm_mhz_min": 600.2,
+   "arm_mhz_max": 1800.5,
+   "mem_avail_mb_min": 2784.0,
+   "throttled_values": [
+    "0x0"
+   ],
+   "throttled_ok": true
+  },
+  "valid": true,
+  "window_start": 238,
+  "window": 60
+ },
+ {
+  "k": 12,
+  "seed": 54,
+  "attempt": 0,
+  "throttled_before": "0x0",
+  "throttled_after": "0x0",
+  "monitor": {
+   "n": 2,
+   "temp_c_min": 59.9,
+   "temp_c_max": 60.3,
+   "arm_mhz_min": 600.1,
+   "arm_mhz_max": 1800.4,
+   "mem_avail_mb_min": 2782.8,
+   "throttled_values": [
+    "0x0"
+   ],
+   "throttled_ok": true
+  },
+  "valid": true,
+  "window_start": 853,
+  "window": 60
+ },
+ {
+  "k": 6,
+  "seed": 48,
+  "attempt": 0,
+  "throttled_before": "0x0",
+  "throttled_after": "0x0",
+  "monitor": {
+   "n": 2,
+   "temp_c_min": 60.3,
+   "temp_c_max": 60.8,
+   "arm_mhz_min": 900.2,
+   "arm_mhz_max": 1800.5,
+   "mem_avail_mb_min": 2782.6,
+   "throttled_values": [
+    "0x0"
+   ],
+   "throttled_ok": true
+  },
+  "valid": true,
+  "window_start": 351,
+  "window": 60
+ }
+]

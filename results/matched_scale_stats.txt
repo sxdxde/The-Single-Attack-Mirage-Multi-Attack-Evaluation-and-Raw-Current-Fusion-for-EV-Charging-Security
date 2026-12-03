@@ -1,0 +1,35 @@
+Matched-scale replication (caltech, 169 sessions, single halt, 30 attack seeds 42..71), seed-42 models
+
+Estimator + detector          Mean F1   Median             IQR  >50% F1  F1=0
+NARX + Base IQR                 37.3%    18.9%     [1.1, 78.9]    40.0%     8
+Fusion-NARX + Base IQR          34.3%    16.8%     [1.0, 72.7]    36.7%     8
+Fusion-FNN + Base IQR           35.6%    17.8%     [1.1, 75.7]    36.7%     8
+NARX + IF-CUSUM                 18.2%     7.2%     [0.4, 40.8]     0.0%     8
+Fusion-NARX + IF-CUSUM          12.5%     4.9%     [0.5, 26.8]     0.0%     8
+Fusion-FNN + IF-CUSUM           12.8%     4.7%     [0.3, 28.5]     0.0%     8
+
+Seeds with F1 = 0 (identical across estimators?):
+  Base IQR: NARX=[48, 53, 54, 56, 57, 62, 63, 69]; Fusion-NARX=[48, 53, 54, 56, 57, 62, 63, 69]; Fusion-FNN=[48, 53, 54, 56, 57, 62, 63, 69]  -> identical sets: True
+  IF-CUSUM: NARX=[48, 53, 54, 56, 57, 62, 63, 69]; Fusion-NARX=[48, 53, 54, 56, 57, 62, 63, 69]; Fusion-FNN=[48, 53, 54, 56, 57, 62, 63, 69]  -> identical sets: True
+
+Mean TP / FP per run (over 30 seeds):
+  NARX + Base IQR              TP= 12.8  FP=   3.0
+  Fusion-NARX + Base IQR       TP= 12.8  FP=   9.0
+  Fusion-FNN + Base IQR        TP= 12.7  FP=   6.0
+  NARX + IF-CUSUM              TP= 13.0  FP=  78.5
+  Fusion-NARX + IF-CUSUM       TP= 13.7  FP= 156.9
+  Fusion-FNN + IF-CUSUM        TP= 13.1  FP= 142.2
+
+Paired comparisons vs seed-42 NARX (difference = estimator minus NARX, F1 in pp), n=30; Holm over 8 tests
+  Fusion-NARX vs NARX, Base IQR: mean diff -3.05pp (95% CI [-4.09, -2.01]), d_z=-1.09; t-test p=0.0000 (Holm 0.0000); Wilcoxon p=0.0000 (Holm 0.0002); seeds better/worse/equal: 0/22/8
+  Fusion-FNN vs NARX, Base IQR: mean diff -1.74pp (95% CI [-2.33, -1.15]), d_z=-1.10; t-test p=0.0000 (Holm 0.0000); Wilcoxon p=0.0000 (Holm 0.0002); seeds better/worse/equal: 0/22/8
+  Fusion-NARX vs NARX, IF-CUSUM: mean diff -5.68pp (95% CI [-7.88, -3.47]), d_z=-0.96; t-test p=0.0000 (Holm 0.0001); Wilcoxon p=0.0000 (Holm 0.0002); seeds better/worse/equal: 1/21/8
+  Fusion-FNN vs NARX, IF-CUSUM: mean diff -5.35pp (95% CI [-7.31, -3.40]), d_z=-1.02; t-test p=0.0000 (Holm 0.0000); Wilcoxon p=0.0000 (Holm 0.0002); seeds better/worse/equal: 0/22/8
+
+Cross-check against the original (unseeded) Table VI log, same 30 attack draws:
+  NARX + Base IQR (published row)      mean 37.34%  median 18.9%  IQR [1.1, 78.9]  F1=0 seeds 8
+  NARX + IF-CUSUM (published row)      mean 14.13%  median 5.3%  IQR [0.6, 31.4]  F1=0 seeds 8
+  Fusion-NARX + Base IQR (unseeded)    mean 32.98%  median 15.9%  IQR [0.9, 70.0]  F1=0 seeds 8
+  Fusion-NARX + IF-CUSUM (unseeded)    mean 12.79%  median 5.0%  IQR [0.5, 28.0]  F1=0 seeds 8
+  seed-42 NARX vs published NARX, Base IQR: mean 37.34% vs 37.34% (diff +0.00pp); per-seed Pearson r=1.000; max |per-seed diff|=0.00pp
+  seed-42 NARX vs published NARX, IF-CUSUM: mean 18.18% vs 14.13% (diff +4.04pp); per-seed Pearson r=0.999; max |per-seed diff|=10.42pp

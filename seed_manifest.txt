@@ -1,0 +1,42 @@
+Seed manifest
+=============
+Every seed used by the paper's numbers. "Training seed" controls weight
+initialization only (data split, session subsample and DataLoader order are
+deterministic). "Attack seed" controls where the injected attack lands.
+
+Table I (single reference run, full archive)
+  training seed : 42 (NARX, Fusion-NARX, FNN, Fusion-FNN)
+  attack seed   : 42 (EVAL_SEED in src/eval/eval_multiseed_fullscale.py); validation-slice attack seed 7
+  attack        : burst, 10% density, scale ~ U[1.0, 2.0], 5-15 step windows
+  checkpoints   : checkpoints/{narx,fusion_narx,fnn,fusion_fnn}_best_seed42.pt (+ matching *_scalers_seed42.pkl)
+  Attention-BiLSTM, LSTM classifier: unseeded single runs (checkpoints/bilstm_best.pt, lstm_classifier_best.pt)
+
+Table II (n=30 training-seed sweep, both scales)
+  training seeds, full archive (30): 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
+  training seeds, single site  (30): 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
+  (the same 30 seed values are used at each scale; each scale trains its own 30 models per architecture)
+  attack seed   : 42 (held fixed, so every model sees the identical attacked samples)
+  full archive  : checkpoints *_best_seedN.pt          -> results/multiseed_fullscale_metrics.txt
+  single site   : checkpoints *_best_caltechfull_seedN.pt -> results/multiseed_fullscale_metrics_caltechfull.txt
+
+Table III (matched-scale replication, caltech, 169 sessions, single halt attack, proportional length)
+  estimator     : one NARX checkpoint (checkpoints/narx_best_paperwindow.pt), one Fusion-NARX checkpoint
+  attack seeds  (30): 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
+                  -> results/paper_full_comparison_multiseed_metrics.txt
+
+Table III extension (seed-pinned triplet, matched scale)
+  models        : NARX, Fusion-NARX, Fusion-FNN, each trained with --seed 42 --data-suffix _paperwindow --ckpt-suffix _matched_seed42
+                  (checkpoints/{narx,fusion_narx,fusion_fnn}_best_matched_seed42.pt + matching scalers; per-epoch loss in results/training_curves/)
+  training data : the 118-session training file / 51-session estimation file listed in results/matched_scale_sessions.txt
+  attack seeds  : the same 30 as Table III (42..71); results/matched_scale_matched_seed42.json, results/matched_scale_stats.txt
+  original Table III NARX (checkpoints/narx_best_paperwindow.pt): trained before seed support existed, weight-init seed NOT recorded
+
+IF-gate / threshold-source diagnostic
+  attack seeds  : the 30 Table III seeds above  -> results/diagnose_ifgate_fallback.{txt,json}
+
+Prevalence sweep
+  estimators    : seed-42 NARX and Fusion-FNN
+  attack seeds  : 42, 43, 44 ; densities 1%, 5%, 10%, 20% -> results/prevalence_sweep.{txt,json}
+
+Latency (Table IV, test B)
+  seed-42 checkpoints; TIMING_REPEATS=15 blocks of 1000 batch-size-1 forward passes; median reported.

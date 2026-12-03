@@ -1,0 +1,4 @@
+receiver: 9481 python3 pi_receiver.py 9002
+[k=0 seed 42 attempt 0] sender run 0: sent 60, echoes 60, lost 0, out-of-order 0 | proxy run 0 seed 42: halt rel [10,50) altered=40 value_changed=5 | throttled before/after 0x0/0x0, run-sampled ['0x0'] | Tmax 60.8 C | 6s -> OK
+[k=12 seed 54 attempt 0] sender run 12: sent 60, echoes 60, lost 0, out-of-order 0 | proxy run 12 seed 54: halt rel [10,50) altered=40 value_changed=0 | throttled before/after 0x0/0x0, run-sampled ['0x0'] | Tmax 60.3 C | 6s -> OK
+[k=6 seed 48 attempt 0] sender run 6: sent 60, echoes 60, lost 0, out-of-order 0 | proxy run 6 seed 48: halt rel [10,50) altered=40 value_changed=1 | throttled before/after 0x0/0x0, run-sampled ['0x0'] | Tmax 60.8 C | 6s -> OK

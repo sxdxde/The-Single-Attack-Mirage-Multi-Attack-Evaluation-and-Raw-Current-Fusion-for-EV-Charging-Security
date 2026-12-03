@@ -1,0 +1,8 @@
+normal        4 main models  min Delta E =  53.7  (closest pair: NARX / Fusion-FNN)
+normal        all 6 colors   min Delta E =  33.4  (closest pair: Fusion-NARX / Attention-BiLSTM)
+deuteranopia  4 main models  min Delta E =  19.7  (closest pair: FNN / Fusion-FNN)
+deuteranopia  all 6 colors   min Delta E =  18.3  (closest pair: Fusion-NARX / Attention-BiLSTM)
+protanopia    4 main models  min Delta E =  32.9  (closest pair: NARX / Fusion-FNN)
+protanopia    all 6 colors   min Delta E =  25.2  (closest pair: Fusion-NARX / Attention-BiLSTM)
+tritanopia    4 main models  min Delta E =  25.1  (closest pair: NARX / FNN)
+tritanopia    all 6 colors   min Delta E =  21.2  (closest pair: Fusion-FNN / Attention-BiLSTM)

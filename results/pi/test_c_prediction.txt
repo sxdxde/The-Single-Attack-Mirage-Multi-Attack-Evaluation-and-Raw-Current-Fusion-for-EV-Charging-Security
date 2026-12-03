@@ -1,0 +1,21 @@
+TEST C PREDICTION  (written before any Test C run)
+==================================================
+Rate: 20 steps/s. One recorded step is a 5 minute report, so compression = 300 s x 20 = 6,000x.
+Detector: Base IQR bound (UB=0.14210381358861923) with q=5 persistence, fixed before any test.
+
+Prediction from q=5, for every position where the halt changes each of the first five attacked
+reported values enough to exceed the bound:
+
+  The flag appears at the 5th consecutive attacked step. With onset = index of the first attacked
+  step (0-based), the first flag is at step onset + 4.
+  Predicted delay = 4 steps (5 attacked steps seen, counting the onset step as the first).
+  Predicted wall clock delay at 20 steps/s = 4 / 20 = 0.20 s (about 20 min of recorded time).
+
+Positions where the halt changes no reported value (idle period: y already 0 over the whole halt
+window) cannot be detected by any value based detector. They are reported separately, with the count.
+Positions where values change but stay under the bound are reported as a third category
+("changed, below bound"), not dropped.
+
+Delay definition used in the results: delay_steps = first_flag_step - onset_step, with first_flag_step
+the first flagged step inside the halt window. Seconds are measured on the Pi monotonic clock between
+the moment the onset row is released and the moment the detector finishes the first flagged step.

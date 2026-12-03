@@ -1,0 +1,29 @@
+====================================================================================================
+  IF-gate ablation in tune_h fallback regime, 30-seed sweep (caltech paper-window, proportional single-halt)
+====================================================================================================
+  Model / detector                        mean F1   median     std  F1=0 seeds   F1>50%
+  NARX + Base IQR                          37.34%   18.93%  35.34%           8    40.0%
+  NARX + Threshold+persistence, IF gate OFF   14.13%    5.31%  14.41%           8     0.0%
+  NARX + IF-CUSUM (IF gate ON)             14.13%    5.31%  14.41%           8     0.0%
+  NARX + Isolation Forest alone             5.66%    3.21%   4.98%           5     0.0%
+  Fusion-NARX + Base IQR                   32.98%   15.91%  31.63%           8    36.7%
+  Fusion-NARX + Threshold+persistence, IF gate OFF   12.79%    5.00%  12.91%           8     0.0%
+  Fusion-NARX + IF-CUSUM (IF gate ON)      12.79%    5.00%  12.91%           8     0.0%
+  Fusion-NARX + Isolation Forest alone      5.96%    3.53%   5.22%           5     0.0%
+
+  Per-seed F1 (%), NARX:
+----------------------------------------------------------------------------------------------------
+  detector          s42    s43    s44    s45    s46    s47    s48    s49    s50    s51    s52    s53    s54    s55    s56    s57    s58    s59    s60    s61    s62    s63    s64    s65    s66    s67    s68    s69    s70    s71
+  base_iqr         4.5%  83.8%  91.1%  91.1%  80.6%  59.0%   0.0%  59.0%  17.0%  20.8%  78.9%   0.0%   0.0%  78.9%   0.0%   0.0%  83.8%  17.0%   8.9%  43.6%   0.0%   0.0%  83.8%  13.0%  51.7%  17.0%   8.9%   0.0%  37.7%  89.7%
+  cusum_only       2.4%  31.6%  35.8%  39.6%  30.8%  19.7%   0.0%  22.6%   4.7%   5.9%  36.0%   0.0%   0.0%  33.3%   0.0%   0.0%  32.5%   4.7%   2.4%  15.6%   0.0%   0.0%  32.5%   3.6%  16.7%   4.7%   2.4%   0.0%  11.4%  35.0%
+  combined         2.4%  31.6%  35.8%  39.6%  30.8%  19.7%   0.0%  22.6%   4.7%   5.9%  36.0%   0.0%   0.0%  33.3%   0.0%   0.0%  32.5%   4.7%   2.4%  15.6%   0.0%   0.0%  32.5%   3.6%  16.7%   4.7%   2.4%   0.0%  11.4%  35.0%
+  if_only          1.9%  12.2%  12.4%  12.8%  12.2%   6.9%   0.3%   8.5%   3.2%   2.9%  12.9%   0.3%   0.0%  12.6%   0.0%   0.0%  11.2%   2.9%   1.9%   8.7%   0.0%   0.0%  11.4%   2.2%   8.4%   3.2%   1.9%   0.3%   6.0%  12.5%
+
+  IF-only flag rate / recall, NARX (fraction of ALL test samples IF marks anomalous):
+    flag rate mean=0.209 (min 0.202, max 0.219); IF-only recall mean=0.450
+
+  Threshold source, NARX (h = Q3+5*IQR of clean TRAIN fit-slice EoE, used by the fallback;
+  ub = Q3+5*IQR of clean ESTIMATION-set EoE, used by Base IQR), mean over seeds:
+    NARX         h_fit=0.0727  ub_estim=0.1145  ratio h/ub=0.635   Base-IQR TP=12.8 FP=3.0 | fallback TP=13.3 FP=123.2
+    Fusion-NARX  h_fit=0.0485  ub_estim=0.1069  ratio h/ub=0.454   Base-IQR TP=12.8 FP=12.0 | fallback TP=13.8 FP=152.1
+====================================================================================================

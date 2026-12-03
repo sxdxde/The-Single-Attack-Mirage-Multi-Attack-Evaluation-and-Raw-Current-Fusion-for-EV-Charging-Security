@@ -1,0 +1,45 @@
+[INFO] NARX input size: 16
+[INFO] Split sizes — train: 5489, val: 1176, test: 1177
+       estim: 2822
+
+[INFO] Device : cuda
+[INFO] Model  : NARXNet  input=16  hidden=10
+[INFO] Params : 181
+
+/home/cs24d0010/FDI/src/train/train.py:197: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  model.load_state_dict(torch.load(os.path.join(CKPT_DIR, f"narx_best{ckpt_suffix}.pt"),
+Epoch   10/200  train_loss=7.529214e-03  val_loss=1.501239e-02  EarlyStop=0/20
+Epoch   20/200  train_loss=2.311175e-03  val_loss=8.564439e-03  EarlyStop=0/20
+Epoch   30/200  train_loss=1.946016e-03  val_loss=8.042682e-03  EarlyStop=0/20
+Epoch   40/200  train_loss=1.885967e-03  val_loss=7.792318e-03  EarlyStop=0/20
+Epoch   50/200  train_loss=1.824369e-03  val_loss=7.503157e-03  EarlyStop=0/20
+Epoch   60/200  train_loss=1.754736e-03  val_loss=7.171246e-03  EarlyStop=0/20
+Epoch   70/200  train_loss=1.680198e-03  val_loss=6.824819e-03  EarlyStop=0/20
+Epoch   80/200  train_loss=1.606598e-03  val_loss=6.513520e-03  EarlyStop=0/20
+Epoch   90/200  train_loss=1.540729e-03  val_loss=6.253824e-03  EarlyStop=0/20
+Epoch  100/200  train_loss=1.491424e-03  val_loss=6.063032e-03  EarlyStop=0/20
+Epoch  110/200  train_loss=1.451401e-03  val_loss=5.926277e-03  EarlyStop=0/20
+Epoch  120/200  train_loss=1.422361e-03  val_loss=5.832847e-03  EarlyStop=0/20
+Epoch  130/200  train_loss=1.401559e-03  val_loss=5.772313e-03  EarlyStop=0/20
+Epoch  140/200  train_loss=1.378222e-03  val_loss=5.735286e-03  EarlyStop=0/20
+Epoch  150/200  train_loss=1.374307e-03  val_loss=5.709933e-03  EarlyStop=0/20
+Epoch  160/200  train_loss=1.366221e-03  val_loss=5.693010e-03  EarlyStop=0/20
+Epoch  170/200  train_loss=1.360541e-03  val_loss=5.680924e-03  EarlyStop=1/20
+Epoch  180/200  train_loss=1.354906e-03  val_loss=5.675973e-03  EarlyStop=0/20
+Epoch  190/200  train_loss=1.351721e-03  val_loss=5.670220e-03  EarlyStop=0/20
+Epoch  200/200  train_loss=1.346678e-03  val_loss=5.665941e-03  EarlyStop=0/20
+[DONE] Per-epoch loss history -> /home/cs24d0010/FDI/results/training_curves/narx_best_matched_seed42.csv
+
+[INFO] Training finished in 271.5s
+
+══════════════════════════════════════════
+  NARX Open-Loop Performance (MSE, original scale, kWh/timestamp)
+══════════════════════════════════════════
+  Train  MSE : 1.354389e-03
+  Val    MSE : 5.665941e-03
+  Test   MSE : 1.133568e-02
+  Estim  MSE : 4.427856e-03   ← paper benchmark ~ 1.99e-5
+══════════════════════════════════════════
+
+[DONE] Best model : /home/cs24d0010/FDI/checkpoints/narx_best_matched_seed42.pt
+[DONE] Scalers    : /home/cs24d0010/FDI/checkpoints/scalers_matched_seed42.pkl

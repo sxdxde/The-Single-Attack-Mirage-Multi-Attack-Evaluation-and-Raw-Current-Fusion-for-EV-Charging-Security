@@ -1,0 +1,9 @@
+Attack-window EoE comparison, seed-42 checkpoints, seed-42 10%-density burst attack
+N=337,164 estimation samples, attacked=30,486
+
+model         mean EoE clean  mean EoE attacked   ratio  AUC(|EoE|)  excerpt: mean EoE attacked  excerpt: mean EoE clean
+NARX                 0.01998            0.58603   29.33     0.99772                     0.60175                  0.03740
+Fusion-NARX          0.02274            0.58482   25.72     0.99783                     0.60268                  0.03755
+Fusion-FNN           0.02825            0.60075   21.27     0.99804                     0.60529                  0.04518
+
+excerpt = samples [168526, 171526) ; attacked samples inside excerpt = 384

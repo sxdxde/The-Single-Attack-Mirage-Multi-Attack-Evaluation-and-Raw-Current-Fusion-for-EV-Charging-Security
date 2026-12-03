@@ -1,0 +1,4 @@
+k,seed,window_start,onset_rel,category,first_flag_rel,n_sent,n_pi_received,n_echoes,lost_at_pi,lost_echoes,reordered_at_pi,reordered_echoes,rtt_median_ms,rtt_p99_ms,rtt_max_ms,values_changed,flags_equal_testC,max_eoe_diff_vs_testC,throttled_before,throttled_after,temp_c_max,delay_steps,delay_s_nominal,delay_s_measured_mac,delay_s_one_way_less_rtt,delay_equals_testC
+0,42,238,10,detected,14.0,60,60,60,0,0,0,0,7.148149999999999,42.54089199999996,49.5744,5,True,0.0,0x0,0x0,60.8,4.0,0.2,0.207037166,0.203522866,True
+12,54,853,10,idle,,60,60,60,0,0,0,0,6.6978,44.96855499999994,55.3322,0,True,0.0,0x0,0x0,60.3,,,,,True
+6,48,351,10,changed_below_bound,,60,60,60,0,0,0,0,6.1453500000000005,29.719271999999975,33.778,1,True,0.0,0x0,0x0,60.8,,,,,True

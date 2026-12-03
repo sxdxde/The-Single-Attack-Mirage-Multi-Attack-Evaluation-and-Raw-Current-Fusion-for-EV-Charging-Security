@@ -1,0 +1,13 @@
+subset session IDs from processed CSVs: 169; matched to raw files: 169
+
+169-session matched-scale subset (Table VI data)
+  files=169 readable=169 sessions_with_computable_interval=169 (100.0% of files)
+  median raw-sample interval: median=4.00s  p90=6.20s  sessions with median<=4s: 83.4%
+  5-min bins=11,002; median raw samples/bin=77; bins with <4 raw samples: 0.50%
+  ACTIVE bins (mean current>0.5A)=4,821: with <4 raw samples 0.15%, with spectral features forced to 0: 4.46%
+
+Reference: first 200 caltech files (archive-wide check convention)
+  files=200 readable=200 sessions_with_computable_interval=200 (100.0% of files)
+  median raw-sample interval: median=4.00s  p90=4.00s  sessions with median<=4s: 100.0%
+  5-min bins=11,640; median raw samples/bin=77; bins with <4 raw samples: 0.63%
+  ACTIVE bins (mean current>0.5A)=4,652: with <4 raw samples 0.15%, with spectral features forced to 0: 0.26%

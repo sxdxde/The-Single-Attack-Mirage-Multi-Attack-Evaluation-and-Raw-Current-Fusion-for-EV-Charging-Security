@@ -1,0 +1,702 @@
+% ================================================================
+%  IEEE Transactions on Transportation Electrification, research paper.
+%  Section order follows Basumatary, Khatua & Nath, "False Data Injection
+%  Attack Detection in EV Charging Network Using NARX Neural Network,"
+%  IEEE Trans. Transportation Electrification, vol. 11, no. 4, 2025
+%  (the base paper), with condensed explanations.
+%  References: ref.bib (BibTeX, IEEEtran style).
+%  Build: pdflatex main && bibtex main && pdflatex main (x2)
+% ================================================================
+\documentclass[lettersize,journal]{IEEEtran}
+
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{url}
+\makeatletter\g@addto@macro\UrlBreaks{\do\-}\makeatother
+\usepackage{textcomp}
+\usepackage{tikz}
+\usepackage[hidelinks,pdftitle={The Single Attack Mirage: Multi-Attack Evaluation and Raw Current Fusion for EV Charging Security},pdfauthor={Sudarshan Sudhakar, Bhale Pradeepkumar Gajendra}]{hyperref}
+\definecolor{orcidgreen}{HTML}{A6CE39}
+\newcommand{\orcidlink}[1]{\href{https://orcid.org/#1}{\tikz[baseline=(c.base)]\node[circle,fill=orcidgreen,text=white,inner sep=0.6pt,font=\bfseries\fontsize{5}{5}\selectfont](c){iD};}}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+
+\graphicspath{{figures/}}
+
+% compact float spacing (layout only)
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+\renewcommand{\arraystretch}{0.95}
+% allow several full-width floats per page so figures stay near their text
+\setcounter{dbltopnumber}{4}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+
+\begin{document}
+
+\markboth{IEEE Transactions on Transportation Electrification}%
+{Sudhakar and Gajendra: The Single Attack Mirage}
+
+\title{The Single Attack Mirage: Multi-Attack Evaluation and Raw
+  Current Fusion for EV Charging Security}
+
+\author{Sudarshan~Sudhakar,~\IEEEmembership{Student~Member,~IEEE}\,\orcidlink{0000-0002-6874-6461}
+  and Bhale~Pradeepkumar~Gajendra,~\IEEEmembership{Member,~IEEE}\,\orcidlink{0000-0002-1699-966X}
+\thanks{S.~Sudhakar and B.~P.~Gajendra are with the Department of Computer
+Science and Engineering, Indian Institute of Information Technology, Design and
+Manufacturing Kancheepuram, Chennai 600127, Tamil Nadu, India (e-mail:
+cs23b2007@iiitdm.ac.in; pradeepkumar@iiitdm.ac.in). Corresponding author:
+Sudarshan Sudhakar (tel.\ +91~9042860610; e-mail: cs23b2007@iiitdm.ac.in).
+
+This paper has not been presented at a conference or submitted to any other
+publication. Code, per seed logs, and the seed list used for Tables I to III, and
+the scripts, logs, and setup notes of the edge deployment study (Table IV), are
+available at \url{https://github.com/sxdxde/The-Single-Attack-Mirage-Multi-Attack-Evaluation-and-Raw-Current-Fusion-for-EV-Charging-Security}.}}
+
+\maketitle
+\pagestyle{empty}
+\thispagestyle{empty}
+
+% ================================================================
+\begin{abstract}
+A charger that reports the wrong energy can inflate a bill or hide a
+stopped charge without tripping safety checks.
+Detectors for these False Data Injection (FDI) attacks are normally scored
+on one injected attack. We asked whether one attack is enough. A published
+detector built on a Nonlinear Autoregressive network with Exogenous inputs
+(NARX) reported an F1 of 84.4\%. Repeated over 30 randomly placed attacks,
+the same setup gave a mean of 37.3\%. We then applied the same test to our
+own idea. Fusion-NARX and Fusion-FNN place a small branch that reads the raw
+charging current, sampled about every 4~s, next to a NARX and a feedforward
+neural network (FNN). A 5~min pipeline drops this signal, and an attacker who
+changes only the reported total cannot reach it. Across 30 training seeds,
+with paired and corrected tests, Fusion-FNN beat both its backbone and
+Fusion-NARX on 1.6 million samples from three sites. The gain was absent on
+one site. On a 169 session subset, with one training seed, both fusion models
+scored below plain NARX. FDI detectors should therefore be scored over
+many attacks and many seeds.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Anomaly detection, electric vehicle charging, evaluation methodology, false data
+injection, sensor fusion.
+\end{IEEEkeywords}
+
+% ================================================================
+\section{Introduction}
+% ================================================================
+\IEEEPARstart{E}{very} charger, called an Electric Vehicle Supply Equipment (EVSE) unit, sends the
+energy it delivers to a central management system (CMS). Suppose an
+attacker sits on this link, by hacking a charger, through a man in the middle
+(MITM) position~\cite{jarauta2025}, or with a stolen user identity. The
+attacker can then alter the reported energy while the car keeps charging as
+usual. Hardware protection is built to catch gross faults, and this quiet
+change slips past it
+\cite{liu2011false,liang2017review,sarieddine2023,acharya2020}.
+Such falsified charging data can also be used to steer demand and threaten grid
+operation~\cite{ma2026joint}.
+Labelled attacks are rarely recorded in real deployments, so a supervised
+classifier has little to learn from. Estimation based detection works
+without them. A model is trained on clean data only and predicts the energy of each
+5~min step. A step is flagged when the reported value differs from the
+prediction by more than a set margin.
+
+\subsection{Motivation and Challenges}
+The base paper of Basumatary~\emph{et al.}~\cite{basumatary2025} reached an F1 of
+$84.4\%$ with a NARX estimator and a fixed interquartile range (IQR) rule. It
+used the public Adaptive Charging Network (ACN) dataset~\cite{acn2019}. The
+score comes from a single trained model that was tested once. The test set held
+$14{,}129$ samples from one site and contained one injected attack. Our title states the problem. How a detector scores on one
+attack says little about how it scores on the next, and typical performance only
+shows up over many independent attacks. Other fields have raised the same worry: studies of time series anomaly detection
+argue that common benchmarks overstate progress~\cite{wu2021,kim2022,garg2022},
+and deep reinforcement learning results can change with the random
+seed~\cite{henderson2018}. We know of no similar study for FDI detection in EV
+charging. We therefore made evaluation our first subject
+and architecture our second.
+
+\subsection{Contribution}
+This paper made three contributions:
+\begin{enumerate}
+  \item \textbf{We showed that one attack does not give typical performance.}
+  We replicated the site, session count, and attack ratio of the base paper over
+  30 randomly placed attacks. Its $84.4\%$ F1 fell to a $37.3\%$ mean
+  (Table~\ref{tab:replication}). This is our main finding.
+  \item We corrected a windowing leak that lets a memoryless estimator match
+  NARX for reasons unrelated to memory (Eq.~\eqref{eq:narx}).
+  \item We proposed \textbf{Fusion-NARX} and \textbf{Fusion-FNN}, which add a
+  40 parameter branch over raw current sampled about every 4~s. We tested them
+  with 30 training seeds at two scales, using paired tests, Holm-Bonferroni
+  correction, and effect sizes (Table~\ref{tab:comparative}). Fusion-FNN won at
+  full archive scale, gave a clean null at single site scale, and, with one
+  training seed, scored lower than NARX at a matched 169 session scale.
+\end{enumerate}
+
+% ================================================================
+\section{Related Work}
+\label{sec:related}
+% ================================================================
+Liu~\emph{et al.}~\cite{liu2011false} formalized FDI attacks on power system
+state estimation, and later work applied machine learning to their
+detection~\cite{kosut2011,ozay2016}, as surveyed
+in~\cite{liang2017review}. EV charging adds attack surfaces that grid
+level methods were not designed for. Sarieddine~\emph{et al.}~\cite{sarieddine2023}
+showed that weak session tokens let an attacker pose as a user, and
+Acharya~\emph{et al.}~\cite{acharya2020} reviewed charging security. Recent learned
+detectors address charge manipulation~\cite{jahangir2024}, false state of charge
+reporting~\cite{alomrani2023}, FDI in fast charging
+stations~\cite{wang2026}, anomalies in charging protocol
+traffic~\cite{terruggia2025}, charger CAN bus anomalies with a ResNet
+autoencoder~\cite{mavikumbure2024cyphy}, and FDI in power and traffic data with a
+graph autoencoder~\cite{fahim2024}. Physics guided learning has also been applied
+to cyberattack detection for electric vehicles~\cite{guo2021physics}. Basnet and Ali~\cite{basnet2020} trained a
+supervised long short term memory (LSTM) classifier, which this paper and the
+base paper treat only as a labelled data upper bound.
+
+Basumatary~\emph{et al.}~\cite{basumatary2025} are the direct predecessor of this
+work. They paired a NARX estimator~\cite{siegelmann1997} with a static IQR rule
+and justified NARX by its autoregressive memory. We revisited that claim and
+added an Isolation Forest (IF)~\cite{liu2008isolation} screen to a cumulative sum
+(CUSUM) decision~\cite{page1954,huang2016}. An attention based bidirectional
+LSTM (Attention-BiLSTM) baseline~\cite{bahdanau2015} tested whether a larger
+encoder over the same information closes the gap that sensor
+fusion~\cite{khaleghi2013} opens. Rahal~\emph{et al.}~\cite{rahal2025} fused two
+software layer signals, whereas the raw current used here is a physical layer
+signal, and Chen~\emph{et al.}~\cite{chen2026} built an ACN benchmark that treats
+benign user revisions as normal. We found no later work that combines an
+estimation based FDI detector with many attacks or with a raw current channel.
+Our search was targeted and not a systematic review.
+
+% ================================================================
+\section{Preliminaries}
+\label{sec:preliminaries}
+% ================================================================
+A NARX network predicts the energy delivered at step $t$, $y(t)$, from the
+exogenous input vector $x$ and the output $y$ at earlier steps, up to delay
+orders $m_x$ and $m_y$:
+\begin{equation}
+  y(t) = F\big(x(t{-}1),\ldots,x(t{-}m_x),\, y(t{-}1),\ldots,y(t{-}m_y)\big).
+  \label{eq:narx}
+\end{equation}
+We used one sigmoid hidden layer of 10 units and wrote $\hat{y}(t)$ for the
+estimate of $y(t)$. In open loop configuration the true past output is
+supplied, whereas in closed loop configuration the network's own predictions are
+fed back. We used open loop evaluation throughout, because closed loop
+evaluation would let the error of the estimator compound over multi year
+sequences.
+
+\textbf{A windowing leak.} A direct implementation of Eq.~\eqref{eq:narx} can
+include $x(t)$, the cumulative energy delivered up to the current step, from
+which the target $y(t)$ is a simple difference. A memoryless model with this
+feature then matches an autoregressive one for a reason unrelated to memory.
+Restricting the exogenous window to $x(t{-}m_x),\ldots,x(t{-}1)$ removes the
+leak, and every result here used the corrected window.
+
+% ================================================================
+\section{Proposed Scheme}
+\label{sec:proposed}
+% ================================================================
+
+\subsection{System Model}
+EVs connect to EVSE units, which report periodic energy telemetry to the CMS
+over the Open Charge Point Protocol (OCPP). Users submit charging preferences
+through a mobile application, and the CMS allocates sessions accordingly. The
+proposed fusion sits entirely on the estimator side and changes neither the
+attack surface nor the reporting protocol.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{final_fdi_arch.png}
+  \caption{Proposed pipeline: attack surface, fusion estimator, and two stage
+  detector.}
+  \label{fig:architecture}
+\end{figure*}
+
+Fig.~\ref{fig:architecture} shows the pipeline. The orange path carries the
+reported 5~min stream, the only channel an attacker can change. The blue path
+carries the raw current, which stays inside the charger. The estimator takes
+both, and the error of its estimate goes to a two stage detector. The detector
+raises an alarm only when both stages agree.
+
+\subsection{FDI Attack Model}
+The attacker alters what the EVSE reports to the CMS, and the charging itself is
+untouched. Our main attack is an additive burst. A random run of 5 to 15 steps
+(25 to 75~min) has its reported value raised by $s \times b$, where $s$ is drawn
+from $[1.0, 2.0]$ and $b$ is the mean energy of a charging step. Bursts distort
+billing and load forecasts. In the replication (Table~\ref{tab:replication}) we
+applied the halt attack of the base paper, which forces the reported energy to
+zero in one window and cuts off one user's session. As in the base paper, both
+attacks were injected into clean telemetry after the fact, not into live
+hardware. Attack start, length, and scale were drawn separately for the validation
+slice, which tunes the detector, and for the test set. Attack labels were used
+for scoring only.
+
+\subsection{Why Sensor Fusion?}
+\label{sec:fusion}
+The normal input of the estimator (Modality A) is exactly what the attacker
+controls. The EVSE also samples the charging current every few seconds for its
+own safety interlocks. The 5~min resampling of the base paper discards this
+signal. A second estimate built from it is independent of the attack. Widening
+the exogenous window would add capacity but no new information.
+
+Modality B summarizes the raw samples in each 5~min bin with four features. Let
+$\mathcal{S}_t$ be the raw current samples $I_i$ (A) in bin $t$. The first
+feature is a physics derived energy estimate,
+\begin{equation}
+  E^{\mathrm{raw}}_t = \min\!\Big\{\max\!\Big\{
+  \tfrac{V_{\mathrm{nom}}\,\Delta t}{1000}\cdot
+  \tfrac{1}{|\mathcal{S}_t|}\textstyle\sum_{i\in\mathcal{S}_t} I_i,\; 0\Big\},\; 1\Big\}\ \text{kWh},
+  \label{eq:raw-energy}
+\end{equation}
+where $\Delta t=5/60$~h is the bin length and $V_{\mathrm{nom}}=240$~V is a fixed
+nominal voltage (the standard US Level 2 value, a constant in the preprocessing
+code and not a measured quantity). On clean $169$ session training data this
+assumption overestimates the delivered energy by about $10\%$ (fitted scale
+$0.904$), and the network weights absorb this constant scale. The other three are the standard deviation of
+$I_i$ within the bin and two spectral features of the mean removed current. These
+are the fraction of power in the upper half of the one sided spectrum and the
+normalized spectral entropy. We set spectral features to $0$ for bins with fewer
+than four samples or negligible power. Modality B used only bins $t{-}2,\,t{-}1$, because the physical estimate of the
+current bin almost reconstructs the unattacked target and would reintroduce the
+leak. Each modality feeds a small
+sigmoid branch, and the branches are concatenated before a linear head. Here
+$x_A$ and $x_B$ are the Modality A and B input vectors, $h_A$ and $h_B$ are their
+hidden representations, $W$ and $b$ are weights and biases, and $\sigma$ is the
+sigmoid function:
+\begin{align}
+  h_A &= \sigma(W_A x_A + b_A)\in\mathbb{R}^{10}, \label{eq:fusion-a}\\
+  h_B &= \sigma(W_B x_B + b_B)\in\mathbb{R}^{4}, \label{eq:fusion-b}\\
+  \hat{y}(t) &= W_o [h_A ; h_B] + b_o. \label{eq:fusion-out}
+\end{align}
+Modality A of Fusion-NARX is the 16 input vector of NARX, and that of Fusion-FNN
+is the 14 input vector of FNN, which has no output feedback ($m_y{=}0$). Neither
+model is shown an attack label in training. The raw current branch assumes that the
+attacker cannot alter the charger's own sensor firmware or hardware. Attacks on
+firmware integrity~\cite{porter2025} and on charger control signals~\cite{zhou2026}
+exist and would defeat this branch.
+
+\subsection{FDI Attack Detection Scheme}
+\label{sec:detector}
+The error of estimation (EoE) is
+\begin{equation}
+  \mathrm{EoE}(t)=|y(t)-\hat{y}(t)|.
+  \label{eq:eoe}
+\end{equation}
+Stage 1 is an IF fit on the features
+$[\mathrm{EoE},\mathrm{EoE}^2,|\Delta\mathrm{EoE}|,z_{\mathrm{loc}}]$ of clean
+training error, where $z_{\mathrm{loc}}$ is a rolling local $z$ score of the
+error. Stage 2 is a CUSUM rule, $\max(0,\mathrm{EoE}(t)-k)\ge
+h_{\mathrm{th}}$, with slack $k$ and decision threshold $h_{\mathrm{th}}$. We
+calibrated both on a validation slice by a recall priority search under a
+precision floor. A step is flagged only when both stages agree. If the
+validation attack prevalence is below $5\%$, the search is unreliable and the
+detector falls back to $h_{\mathrm{th}}=Q_3+5\,\mathrm{IQR}$, where $Q_3$ is the
+third quartile of the clean error, with a persistence rule of $q{=}5$
+consecutive spikes. This has the same form as the IQR bound of the base paper.
+Our fallback takes the quartiles from the clean \emph{training} error, whereas
+the base paper rule, as we reimplemented it, uses the clean estimation set.
+
+\subsection{Complexity Analysis}
+Parameter counts are $181$ (NARX), $221$ (Fusion-NARX), $161$ (FNN), and $201$
+(Fusion-FNN), so the branch adds $40$ parameters, all small next to the
+$\approx538{,}000$ parameter Attention-BiLSTM. Fusion-NARX trained about
+$5\times$ longer than NARX ($1007.1$~s against $189.6$~s). We attribute this to
+a difference in early stopping epoch count but did not confirm it against per
+epoch logs.
+
+% ================================================================
+\section{Simulation and Results}
+\label{sec:results}
+% ================================================================
+
+\subsection{Dataset Description}
+We used the full ACN-Data-Static archive~\cite{acn2019}. It has three sites
+(\texttt{caltech}, \texttt{jpl}, \texttt{office\_01}) and $85{,}877$ session files
+spanning 2018--2020, with $3{,}806{,}411$ training rows and $1{,}635{,}528$
+estimation rows over $77{,}708$ sessions. This is approximately $269\times$ the
+evaluation set of the base paper. We did not assume that raw current was
+available, so we measured it. In a sample of 200 sessions per site, the median
+gap between raw samples was $4.00$~s at all three sites. Enough samples to
+measure the gap were present in $98.0\%$, $100\%$, and $98.5\%$ of the sessions.
+We ran the main comparison at the full archive and at the full history of one site
+(\texttt{caltech}), about three orders of magnitude apart, with no per site
+tuning, and the replication at a third, 169 session scale.
+
+\subsection{Training Under Normal Condition}
+All estimators were trained on the same $70/15/15$ split by session. For NARX
+and Fusion-NARX we set two input delays and two output delays ($m_x{=}m_y{=}2$)
+and used ten sigmoid hidden units, with four extra units in the Modality B
+branch, trained with Adam~\cite{kingma2015}. FNN and Fusion-FNN had no output
+delays ($m_y{=}0$). The Attention-BiLSTM baseline looked back 4 steps and had two
+layers of 128 units with a dropout of $0.3$.
+
+\subsection{Estimation Under Normal and Attack Scenarios}
+The reported energy arrives in bursts and jumps where one session ends and the
+next begins. On clean data the seed 42 NARX error is close to zero between jumps
+and spikes only briefly at them, which is why the detector has an IF stage.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_threshold_paper.png}
+  \caption{Seed 42 NARX EoE and detection threshold under a burst attack.}
+  \label{fig:threshold}
+\end{figure*}
+
+Fig.~\ref{fig:threshold} shows the seed 42 NARX after burst attacks were injected.
+Each burst pushes the error up, and it stays high until the burst ends, above the
+dashed gray threshold. In the plot, black dots are caught attack steps, orange
+dots are false alarms, and red crosses are attack steps the detector missed. It
+caught most attacked steps, and most of its false alarms fell at session jumps.
+
+\subsection{Performance Analysis}
+Table~\ref{tab:comparison} compares one run of each model on the full data, which
+has $1{,}635{,}528$ test samples with $10\%$ of them attacked.
+
+
+\begin{table*}[!t]
+  \centering
+  \caption{Single run comparison at full archive scale.}
+  \label{tab:comparison}
+  \begin{tabular}{lccccc}
+    \toprule
+    Model & Params & Acc.\ & Prec.\ & Rec.\ & F1 \\
+    \midrule
+    Base paper NARX+IQR & --- & 99.40\% & 74.50\% & 97.50\% & 84.40\% \\
+    \midrule
+    NARX (seed 42) & 181 & 99.42\% & 94.83\% & 99.00\% & 96.87\% \\
+    Fusion-NARX (seed 42) & 221 & 99.45\% & 95.01\% & 99.15\% & 97.04\% \\
+    FNN (seed 42) & 161 & 99.43\% & 94.75\% & 99.19\% & 96.92\% \\
+    Fusion-FNN & 201 & \multicolumn{4}{l}{\itshape see Table~\ref{tab:comparative}} \\
+    Attention-BiLSTM & $\approx$538{,}000 & 99.38\% & 95.46\% & 97.83\% & 96.63\% \\
+    \midrule
+    LSTM classifier~\cite{basnet2020} & --- & 99.79\% & 98.15\% & 99.51\% & 98.82\% \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+The base paper row of Table~\ref{tab:comparison} shows the numbers as published.
+They came from a different protocol and a set $269\times$ smaller, and the base
+paper gave no parameter count. Fusion-FNN has no single run row, in line with our
+first contribution: its seed 42 model scored $97.12\%$ F1, and the 30 seed sweep in
+Table~\ref{tab:comparative} characterizes it. Attention-BiLSTM and the LSTM
+classifier were single unseeded runs, and the LSTM classifier was trained with
+attack labels, so it is not a like for like comparison.
+
+Every model trained without labels reached about $97\%$ F1, well above the
+$84.4\%$ of the base paper. The gaps between models are small. Compared with
+NARX, Fusion-NARX missed $47$ fewer attack steps ($258$ against $305$) and raised
+$58$ fewer false alarms ($1{,}586$ against $1{,}644$), and FNN missed $58$ fewer
+but raised $30$ more. Against $1{,}635{,}528$ samples such gaps are tiny, which is
+why we did not rely on single runs. The training seed alone moves the score: the
+seed 42 F1 of FNN ($96.92\%$) sits about two standard deviations below its 30 seed
+mean ($97.03\pm0.05\%$, Table~\ref{tab:comparative}).
+
+\subsection{Comparative Study}
+
+\subsubsection{Multi Seed Ablation}
+\label{sec:comparative}
+The mean and standard deviation over 30 training seeds are in
+Table~\ref{tab:comparative}, for the full data and for the full history of the
+caltech site. Each pair of models was tested twice, with a paired $t$ test and with a Wilcoxon
+signed rank test, and the $p$ values were adjusted by the Holm-Bonferroni
+method~\cite{holm1979}.
+Fig.~\ref{fig:distributions} plots each seed.
+
+\begin{table*}[!t]
+  \centering
+  \caption{Metrics over 30 training seeds (mean $\pm$ standard deviation).}
+  \label{tab:comparative}
+  \begin{tabular}{llcccc}
+    \toprule
+    Scale & Model & Acc.\ & Prec.\ & Rec.\ & F1 \\
+    \midrule
+    \multirow{4}{*}{Full archive}
+      & NARX & 99.43$\pm$0.01\% & 94.90$\pm$0.11\% & 98.99$\pm$0.09\% & 96.90$\pm$0.08\% \\
+      & Fusion-NARX & 99.44$\pm$0.04\% & 95.01$\pm$0.14\% & 98.98$\pm$0.37\% & 96.95$\pm$0.24\% \\
+      & FNN & 99.45$\pm$0.01\% & 94.96$\pm$0.10\% & 99.19$\pm$0.05\% & 97.03$\pm$0.05\% \\
+      & \textbf{Fusion-FNN} & 99.47$\pm$0.01\% & 95.07$\pm$0.13\% & 99.26$\pm$0.06\% & \textbf{97.12$\pm$0.07\%} \\
+    \midrule
+    \multirow{4}{*}{Single site}
+      & NARX & 96.64$\pm$0.15\% & 94.98$\pm$0.05\% & 66.30$\pm$1.76\% & 78.07$\pm$1.22\% \\
+      & Fusion-NARX & 96.99$\pm$0.16\% & 95.06$\pm$0.09\% & 70.28$\pm$1.86\% & 80.80$\pm$1.25\% \\
+      & FNN & 97.09$\pm$0.14\% & 95.12$\pm$0.02\% & 71.45$\pm$1.66\% & 81.60$\pm$1.11\% \\
+      & \textbf{Fusion-FNN} & 97.13$\pm$0.34\% & 95.20$\pm$0.12\% & 71.86$\pm$3.89\% & \textbf{81.84$\pm$2.56\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig15_f1_distributions_table5.png}
+  \caption{F1 over 30 training seeds at each scale.}
+  \label{fig:distributions}
+\end{figure*}
+
+Fig.~\ref{fig:distributions} shows what the means in the table hide. Dots mark
+single seeds, boxes mark quartiles, and bars mark means. At full archive scale
+the four distributions barely overlap, with Fusion-FNN highest and tightest. At
+single site scale the spread is much larger, and the distribution of Fusion-FNN
+is wide and overlaps that of FNN.
+
+At full archive scale, Fusion-FNN significantly beat FNN (mean paired F1
+difference $+0.090$ percentage points (pp), $95\%$ confidence interval (CI)
+$[+0.052,+0.128]$~pp, Cohen's $d_z=0.88$; paired $t$ test $p=0.00004$, Wilcoxon
+$p=0.00008$) and Fusion-NARX ($+0.170$~pp, $d_z=0.68$, $p=0.00090$ and
+$p=0.00002$). A threshold free check, the ROC area under the curve (AUC), agreed
+($p=0.00063$ and $p=0.00113$). All eight tests survived Holm-Bonferroni
+correction. We saw no tail risk: $0$ of $30$ Fusion-FNN seeds fell below the
+worst seed of FNN, and the variance ratio was $1.31\times$. This equals roughly
+$21$ fewer missed attack steps on average, a modest but consistent gain.
+Fusion-NARX against NARX was weaker: significant by Wilcoxon ($p=0.013$) but not
+by $t$ test ($p=0.322$), because one reproducible outlier seed contributed a
+$-1.22$~pp difference. FNN beat plain NARX at both scales ($p<0.0001$).
+
+At single site scale, Fusion-FNN against FNN was a clean null ($+0.245$~pp,
+$95\%$ CI $[-0.829,+1.319]$~pp, $d_z=0.09$, $p=0.644$ and $p=0.919$), with
+$2.29\times$ the seed variance of FNN. Fusion-FNN gained $+1.042$~pp over
+Fusion-NARX ($p=0.038$), but not significantly after correction (adjusted
+$p=0.23$), and Fusion-NARX beat plain NARX ($p<0.0001$, $29$ of $30$ seeds). The
+two fusion architectures therefore showed opposite patterns: Fusion-FNN won at
+full scale and gave a null at single site scale, while Fusion-NARX was weak at
+full scale and better at single site scale. Whether the fusion branch helps seems
+to depend on both the backbone and the scale.
+
+\subsubsection{Replicating the Base Paper's Protocol}
+\label{sec:replication}
+We also tested whether the protocol of the base paper, which used one attack, is
+representative. We replicated its site (\texttt{caltech}), a random subset of
+$169$ sessions ($118$ for training and $51$ for estimation, $2{,}924$ rows or
+$2{,}822$ samples after windowing), and its halt attack ratio ($1.42\%$). Every
+score is a mean over 30 attack positions drawn at random.
+Table~\ref{tab:replication} and Fig.~\ref{fig:replication} report both the IQR
+rule of the base paper and the two stage detector. In
+Table~\ref{tab:replication}, rows marked orig. are the original published rows,
+and the other rows use freshly trained seed 42 (s42) models. Fus. stands for
+Fusion, and every row uses the same attack positions. In
+Fig.~\ref{fig:replication}, rows show detectors and columns show models, drawn in
+the colors of Fig.~\ref{fig:distributions}. The dashed line marks the published
+$84.4\%$, and the solid line marks the mean.
+
+The weight initialization seed of the original NARX was not recorded, so its rows
+cannot be reproduced exactly. The seed 42 NARX reproduced its Base IQR row
+exactly but not its IF--CUSUM row ($14.1\%$ against $18.2\%$). An unseeded
+Fusion-NARX from the same run gave $32.98\%$ and $12.79\%$, reported as a check
+only.
+
+\begin{table}[!t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \caption{Replication over 30 attack positions.}
+  \label{tab:replication}
+  \begin{tabular}{llcccc}
+    \toprule
+    Model & Detector & Mean F1 & Median & IQR & $>50\%$ F1 \\
+    \midrule
+    NARX (orig.) & Base IQR & \textbf{37.3\%} & 18.9\% & [1.1, 78.9] & 40.0\% \\
+    NARX (orig.) & IF--CUSUM & 14.1\% & 5.3\% & [0.6, 31.4] & 0.0\% \\
+    \midrule
+    NARX (s42) & Base IQR & 37.3\% & 18.9\% & [1.1, 78.9] & 40.0\% \\
+    Fus.-NARX (s42) & Base IQR & 34.3\% & 16.8\% & [1.0, 72.7] & 36.7\% \\
+    FNN (s42) & Base IQR & 38.7\% & 19.8\% & [1.2, 82.9] & 40.0\% \\
+    Fus.-FNN (s42) & Base IQR & 35.6\% & 17.8\% & [1.1, 75.7] & 36.7\% \\
+    NARX (s42) & IF--CUSUM & 18.2\% & 7.2\% & [0.4, 40.8] & 0.0\% \\
+    Fus.-NARX (s42) & IF--CUSUM & 12.5\% & 4.9\% & [0.5, 26.8] & 0.0\% \\
+    FNN (s42) & IF--CUSUM & 11.8\% & 4.5\% & [0.5, 25.2] & 0.0\% \\
+    Fus.-FNN (s42) & IF--CUSUM & 12.8\% & 4.7\% & [0.3, 28.5] & 0.0\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig16_replication_seed_histogram_table6.png}
+  \caption{F1 over 30 attack positions for each detector and model.}
+  \label{fig:replication}
+\end{figure*}
+
+Fig.~\ref{fig:replication} shows why one attack misleads. F1 ranged from a
+complete miss to above $90\%$ depending only on where the attack landed. About
+$27\%$ of positions were a complete miss ($F1=0$), and the $84.4\%$ of the base
+paper sits near the favorable end of a wide, right skewed distribution. For the
+identical IQR detector the mean was $37.3\%$, less than half the published
+number, and the two stage detector did worse still ($14.1\%$, never above $50\%$
+F1). The first two columns of Fig.~\ref{fig:replication} (original and seed 42
+NARX) agree for Base IQR and differ for IF--CUSUM, as discussed next.
+
+\textbf{Why the detectors differ.} Both detectors share the $q{=}5$ persistence
+rule, which explains the eight complete misses (the same positions for every
+model and detector) but not the $23$ point gap between detectors. Disabling the
+IF stage changed nothing. The cause is where the static threshold is calibrated.
+The fallback uses training slice error, which is lower than held out error (NARX
+mean threshold $0.0727$ against $0.1145$). Recall was almost unchanged ($13.3$
+against $12.8$ true positives per run), but false positives rose from $3.0$ to
+$123.2$ per run. The rule of the base paper also received held out clean
+statistics here, which favors it.
+
+\textbf{Does fusion help at this scale?} Neither fusion architecture helped.
+Under Base IQR, mean F1 was $34.3\%$ (Fusion-NARX) and $35.6\%$ (Fusion-FNN)
+against $37.3\%$ for NARX, and under IF--CUSUM $12.5\%$ and $12.8\%$ against
+$18.2\%$. All eight paired tests against NARX remained significant after
+Holm-Bonferroni correction (adjusted $p<0.001$), with mean paired differences
+from $-1.74$ to $-5.68$~pp and $|d_z|$ between $0.96$ and $1.10$. A fusion model
+beat NARX on none of the $30$ positions under Base IQR and on at most one under
+IF--CUSUM. Fusion raised false alarms ($9.0$ and $6.0$ per run against $3.0$ under
+Base IQR) while true positives stayed about the same. We did not test why, and this result concerns one training seed, one attack type,
+and one small subset, so it is not a general verdict on the mechanism. The subset
+also had weaker telemetry than the archive: only $83.4\%$ of its sessions sample
+at $4$~s or faster, and $4.46\%$ of active bins had spectral features zeroed by a
+flat current, against $0.26\%$ archive wide.
+
+\textbf{Plain FNN at this scale.} Plain FNN scored $38.7\%$ under Base IQR, the
+highest of the four models, and $11.8\%$ under IF--CUSUM, the lowest, so the
+ranking depends on the detector. In a separate family of four paired comparisons
+(all adjusted $p<0.01$), FNN beat NARX by $+1.38$~pp and Fusion-FNN by $+3.12$~pp
+under Base IQR, and fell below them by $-6.38$ and $-1.02$~pp under IF--CUSUM.
+The IF--CUSUM result follows the calibration mechanism above: FNN made about $171$
+false positives per run against about $78$ for NARX.
+
+\textbf{Calibration switch.} Forcing each calibration mode at burst densities of
+$1$ to $20\%$ showed the adaptive search beating the static fallback by more than
+$20$ F1 points at $10\%$ and $20\%$, with no consistent winner at $1\%$ and $5\%$.
+
+\subsubsection{Practical Recommendation by Scale}
+\label{sec:recommendation}
+No system was best at every scale. At full archive scale, Fusion-FNN is the best
+supported estimator: it beat FNN and Fusion-NARX on all eight tests with no
+observed tail risk, and the two stage detector outperformed the static IQR rule.
+At single site scale Fusion-FNN gave no gain over FNN, and plain FNN
+($81.60\%$ against $80.80\%$ for Fusion-NARX) is recommended because it needs no
+raw telemetry infrastructure. At the matched $169$ session scale, FNN with the
+static IQR rule scored best ($38.7\%$ mean F1), but with the two stage detector
+it scored lowest ($11.8\%$). Both fusion architectures scored significantly lower than plain NARX there, so
+the raw current branch is not recommended at that scale.
+
+\textbf{A protocol for future studies.} We suggest this protocol for FDI detector
+papers. (1) Use at least 30 independently placed attacks, because position alone
+moved F1 from 0 to above $90\%$. (2) Use at least 30 training seeds for
+architectural claims. (3) Report the mean, median, interquartile range, and share
+of complete misses, not one F1. (4) Use paired tests with multiple comparison
+correction. (5) Calibrate thresholds only on data that a deployment would have.
+
+% ================================================================
+\section{Real Time Analysis}
+% ================================================================
+The base paper validated its detector on a real time hardware in the loop
+simulator. We did not build one. Instead, we ran the detector on a Raspberry Pi 4
+(Model B, 4~GB, 64 bit Raspberry Pi OS, Python 3.13, numpy only, no PyTorch) and
+replayed recorded data through it (Fig.~\ref{fig:edge-setup}). This is a replay
+of recorded data, not hardware in the loop, and it shows feasibility and delay on
+edge hardware only.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_pi_setup.png}
+  \caption{Edge setup. The Raspberry Pi 4 ran the plain FNN detector on a replay
+  of recorded data (seed 49, first 200 steps, time compressed 180 times), with
+  its dashboard shown on the Pi monitor and over WiFi on a MacBook Pro.}
+  \label{fig:edge-setup}
+\end{figure}
+
+\begin{table}[!t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Edge deployment on a Raspberry Pi 4 (replay of recorded data).}
+  \label{tab:edge}
+  \begin{tabular}{@{}p{0.17\columnwidth}p{0.31\columnwidth}p{0.45\columnwidth}@{}}
+    \toprule
+    Test & Setup & Result \\
+    \midrule
+    A, equivalence & 31 streams, 87,482 steps, Pi float64 against laptop PyTorch float32 & max $|\Delta$EoE$|$ $1.2\times10^{-7}$; 0 flag differences \\
+    B, latency & 3$\times$10,000 single sample passes after 1,000 warm up & median 0.035 ms, p99 0.079 ms, max 0.214 ms; $1.2\times10^{-7}$ of the 5 min interval; no throttling \\
+    C, detection delay & 30 windows of 60 steps at 20 steps/s (6,000$\times$) & 22 detected, 5 idle, 3 below bound; delay 4 steps (0.20 s) at 11 of 22, mean 13.8, range 4 to 38 steps \\
+    D, live link & 3 positions, 60 steps each, over WiFi, round trip time & RTT median 6.9 ms, p99 40 ms; 0 lost, 0 reordered; flags identical to C \\
+    E, raw current cost & Fusion-FNN against plain FNN, 200 samples of stored raw current (3 sessions) & max $|\Delta$EoE$|$ $1.4\times10^{-7}$; model 1.9$\times$ FNN; full step 0.312 against 0.0356 ms (8.8$\times$); features 73\% of the step \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The detector was the seed 42 plain FNN (161 parameters) with the Base IQR bound
+and the $q{=}5$ rule of Table~\ref{tab:replication}. The bound came from held out
+clean data, as in Table~\ref{tab:replication}. Such a clean calibration set is an
+assumption, because a deployment must first record attack free data. We did not
+tune the bound on any attack. Table~\ref{tab:edge} lists five tests. In test A,
+the Pi (float64) and the laptop (PyTorch, float32) processed 31 streams, the
+clean run and the 30 attacks of Table~\ref{tab:replication}. The largest EoE
+difference was $1.2\times10^{-7}$, and no flag differed. In test B, one step
+(forward pass, EoE, and detector update) took $0.035$~ms at the median and
+$0.214$~ms at the maximum, with no throttling. This is about $10^{-7}$ of the
+5~min reporting interval.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_pi_delay.pdf}
+  \caption{Detection delay at the 30 attack positions in test C. Squares mark
+  idle positions and crosses mark positions where values changed but the error
+  stayed under the bound.}
+  \label{fig:edge-delay}
+\end{figure}
+
+In test C, we replayed a window of 60 steps around each of the 30 attack onsets
+at 20 steps per second (6,000 times compressed). We predicted beforehand that
+$q{=}5$ flags the fifth attacked step, a delay of 4 steps or $0.20$~s. Twenty two
+positions were detected and eight were not (Fig.~\ref{fig:edge-delay}). Five of
+the eight were idle, because the halt changed no reported value and no value
+based detector could see them. In the other three the error stayed under the
+bound. These are the eight complete misses of Table~\ref{tab:replication}. The
+delay was 4 steps at 11 of the 22 detected positions and 4 to 38 steps overall
+(mean $13.8$ steps, or $0.69$~s). Late flags came from first attacked steps that
+were already zero (six positions, 4 steps from the first changed value) or from
+a zeroed value close to the estimate that reset the run of five (five positions,
+9 to 35 steps).
+
+In test D, a laptop sent the stream to the Pi over WiFi, one message per step,
+through a proxy that zeroed the reported value in one halt window. Over three
+positions of 60 steps, round trip time had a median of $6.9$~ms and a 99th
+percentile of 40~ms across 180 messages, with no message lost or reordered, and
+the Pi raised the same flags as in test C.
+
+In test E, Fusion-FNN (201 parameters) computed the four Modality B features of
+one 5~min bin from stored raw current of three sessions and then ran the model,
+matching the laptop within $1.4\times10^{-7}$. The model alone took 1.9 times as
+long as plain FNN, and the full step with features took 8.8 times as long
+($0.312$ against $0.0356$~ms), with features making up 73\% of it. Even so, the
+full step used about $10^{-6}$ of the reporting interval.
+
+% ================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ================================================================
+This paper asked how FDI detectors for EV charging should be evaluated. Our
+main finding, and the best supported one, is that a single attack does not
+represent typical detector performance. Repeating the protocol of the base paper
+over 30 randomly placed attacks lowered its $84.4\%$ F1 to a $37.3\%$ mean. We
+therefore suggest scoring estimation based FDI detectors over many attacks and
+many training seeds. We applied the same standard to our own proposal.
+Fusion-FNN adds a 40 parameter raw current branch to a memoryless backbone. At
+full archive scale it reached $97.12\%$ F1, against $96.90\%$ for plain NARX, and
+it significantly beat its backbone and Fusion-NARX on all eight tests after
+correction. At single site scale the comparison was a clean null, and at a
+matched 169 session scale both fusion architectures
+scored lower than plain NARX, so the fusion gain is not a remedy for small scale fragility. The work has clear
+limits. The adaptive detector did worse than the static rule at small scale, and
+we did not trace the longer training time of Fusion-NARX to its cause. We tested
+edge deployment on a Raspberry Pi 4 only by replaying recorded data. The raw
+current branch assumes that the attacker cannot alter charger firmware or
+hardware, and we did not test cross site generalization. Hardware in the loop and
+cross site tests are the most direct next steps.
+
+\section*{Acknowledgment}
+A generative AI system (Claude, Anthropic~\cite{claude2026}) assisted in editing this paper and analysing the results.
+
+\bibliographystyle{IEEEtran}
+\bibliography{ref}
+
+\end{document}

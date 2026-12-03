@@ -1,0 +1,700 @@
+{
+ "test": "C",
+ "rate_steps_per_s": 20.0,
+ "compression": 6000.0,
+ "window_rule": "[onset-10, onset+50)",
+ "window_steps": 60,
+ "discarded_runs": 0,
+ "per_position": [
+  {
+   "k": 0,
+   "seed": 42,
+   "window": [
+    238,
+    298
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 68.1,
+    "temp_c_max": 71.1,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 1994.9,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 1
+  },
+  {
+   "k": 1,
+   "seed": 43,
+   "window": [
+    1395,
+    1455
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 68.1,
+    "temp_c_max": 69.1,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2258.4,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 31
+  },
+  {
+   "k": 2,
+   "seed": 44,
+   "window": [
+    1845,
+    1905
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 67.6,
+    "temp_c_max": 69.1,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2173.8,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 36
+  },
+  {
+   "k": 3,
+   "seed": 45,
+   "window": [
+    2562,
+    2622
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 67.2,
+    "temp_c_max": 69.1,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2369.5,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 36
+  },
+  {
+   "k": 4,
+   "seed": 46,
+   "window": [
+    1388,
+    1448
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 65.7,
+    "temp_c_max": 66.7,
+    "arm_mhz_min": 1100.2,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2403.3,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 29
+  },
+  {
+   "k": 5,
+   "seed": 47,
+   "window": [
+    260,
+    320
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 64.7,
+    "temp_c_max": 65.7,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 1100.3,
+    "mem_avail_mb_min": 2418.9,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 18
+  },
+  {
+   "k": 6,
+   "seed": 48,
+   "window": [
+    351,
+    411
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 63.3,
+    "temp_c_max": 65.2,
+    "arm_mhz_min": 600.2,
+    "arm_mhz_max": 700.2,
+    "mem_avail_mb_min": 2435.7,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 7,
+   "seed": 49,
+   "window": [
+    108,
+    168
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 62.8,
+    "temp_c_max": 63.7,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 700.2,
+    "mem_avail_mb_min": 2450.6,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 18
+  },
+  {
+   "k": 8,
+   "seed": 50,
+   "window": [
+    2163,
+    2223
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 62.8,
+    "temp_c_max": 65.2,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 700.2,
+    "mem_avail_mb_min": 2459.2,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 4
+  },
+  {
+   "k": 9,
+   "seed": 51,
+   "window": [
+    1059,
+    1119
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 61.8,
+    "temp_c_max": 63.7,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 700.2,
+    "mem_avail_mb_min": 2462.8,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 5
+  },
+  {
+   "k": 10,
+   "seed": 52,
+   "window": [
+    2674,
+    2734
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 62.3,
+    "temp_c_max": 65.7,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2465.5,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 29
+  },
+  {
+   "k": 11,
+   "seed": 53,
+   "window": [
+    2094,
+    2154
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 63.3,
+    "temp_c_max": 64.2,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2683.6,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 12,
+   "seed": 54,
+   "window": [
+    853,
+    913
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 63.3,
+    "temp_c_max": 64.7,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2702.9,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 13,
+   "seed": 55,
+   "window": [
+    2670,
+    2730
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 62.3,
+    "temp_c_max": 63.3,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2706.0,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 29
+  },
+  {
+   "k": 14,
+   "seed": 56,
+   "window": [
+    1011,
+    1071
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 61.8,
+    "temp_c_max": 63.3,
+    "arm_mhz_min": 700.2,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2712.0,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 15,
+   "seed": 57,
+   "window": [
+    171,
+    231
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 62.3,
+    "temp_c_max": 64.2,
+    "arm_mhz_min": 1100.3,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2713.2,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 16,
+   "seed": 58,
+   "window": [
+    1409,
+    1469
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 62.8,
+    "temp_c_max": 64.2,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2658.1,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 32
+  },
+  {
+   "k": 17,
+   "seed": 59,
+   "window": [
+    2184,
+    2244
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 64.2,
+    "temp_c_max": 66.7,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2264.6,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 4
+  },
+  {
+   "k": 18,
+   "seed": 60,
+   "window": [
+    474,
+    534
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 65.7,
+    "temp_c_max": 67.2,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2496.7,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 2
+  },
+  {
+   "k": 19,
+   "seed": 61,
+   "window": [
+    1166,
+    1226
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 64.7,
+    "temp_c_max": 65.2,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2524.3,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 13
+  },
+  {
+   "k": 20,
+   "seed": 62,
+   "window": [
+    1235,
+    1295
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 63.3,
+    "temp_c_max": 65.2,
+    "arm_mhz_min": 800.2,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2544.3,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 21,
+   "seed": 63,
+   "window": [
+    1257,
+    1317
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 62.3,
+    "temp_c_max": 63.7,
+    "arm_mhz_min": 600.2,
+    "arm_mhz_max": 700.2,
+    "mem_avail_mb_min": 2571.9,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 22,
+   "seed": 64,
+   "window": [
+    1409,
+    1469
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 61.8,
+    "temp_c_max": 63.7,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 600.2,
+    "mem_avail_mb_min": 2588.8,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 32
+  },
+  {
+   "k": 23,
+   "seed": 65,
+   "window": [
+    475,
+    535
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 61.8,
+    "temp_c_max": 62.8,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 600.2,
+    "mem_avail_mb_min": 2600.8,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 3
+  },
+  {
+   "k": 24,
+   "seed": 66,
+   "window": [
+    2610,
+    2670
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 61.3,
+    "temp_c_max": 62.3,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 600.2,
+    "mem_avail_mb_min": 2607.6,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 14
+  },
+  {
+   "k": 25,
+   "seed": 67,
+   "window": [
+    2167,
+    2227
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 60.8,
+    "temp_c_max": 62.3,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 900.2,
+    "mem_avail_mb_min": 2614.4,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 4
+  },
+  {
+   "k": 26,
+   "seed": 68,
+   "window": [
+    1343,
+    1403
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 61.3,
+    "temp_c_max": 62.8,
+    "arm_mhz_min": 600.2,
+    "arm_mhz_max": 1100.2,
+    "mem_avail_mb_min": 2617.1,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 2
+  },
+  {
+   "k": 27,
+   "seed": 69,
+   "window": [
+    137,
+    197
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 60.8,
+    "temp_c_max": 61.8,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2618.7,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 0
+  },
+  {
+   "k": 28,
+   "seed": 70,
+   "window": [
+    1789,
+    1849
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 60.8,
+    "temp_c_max": 62.8,
+    "arm_mhz_min": 1800.4,
+    "arm_mhz_max": 1800.5,
+    "mem_avail_mb_min": 2725.4,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 10
+  },
+  {
+   "k": 29,
+   "seed": 71,
+   "window": [
+    2639,
+    2699
+   ],
+   "throttled_before": "0x0",
+   "throttled_after": "0x0",
+   "monitor": {
+    "n": 6,
+    "temp_c_min": 60.8,
+    "temp_c_max": 62.3,
+    "arm_mhz_min": 600.1,
+    "arm_mhz_max": 1800.4,
+    "mem_avail_mb_min": 2726.3,
+    "throttled_values": [
+     "0x0"
+    ],
+    "throttled_ok": true
+   },
+   "n_flags": 35
+  }
+ ]
+}

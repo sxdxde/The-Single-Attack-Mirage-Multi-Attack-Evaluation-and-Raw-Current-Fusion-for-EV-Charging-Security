@@ -1,0 +1,91 @@
+Reproduction check: per-seed Base-IQR and IF-CUSUM F1 differing from Table III logs: 0 of 120
+
+==============================================================================================================
+PRIMARY positions (seeds 42-71, the Table III positions)
+==============================================================================================================
+model / variant                               mean F1   median             IQR    >50%  F1=0     TP      FP
+NARX / Base IQR (published rule)                37.3%    18.9%     [1.1, 78.9]   40.0%     8   12.8     3.0
+NARX / Base IQR + run labeling                  43.4%    30.6%     [4.8, 85.4]   46.7%     8   16.4     7.0
+NARX / IF-CUSUM (current fallback)              18.2%     7.2%     [0.4, 40.8]    0.0%     8   13.0    78.5
+NARX / held-out threshold only                  22.5%     0.0%     [0.0, 39.2]   23.3%    16    7.2     0.0
+NARX / run labeling only                        19.2%    10.9%     [1.6, 38.9]    0.0%     8   16.7   106.3
+NARX / PA-IF-CUSUM (proposed)                   28.8%     0.0%     [0.0, 57.7]   30.0%    16    9.6     0.0
+
+Fusion-NARX / Base IQR (published rule)         34.3%    16.8%     [1.0, 72.7]   36.7%     8   12.8     9.0
+Fusion-NARX / Base IQR + run labeling           34.9%    23.1%     [3.6, 70.0]   40.0%     8   16.4    25.0
+Fusion-NARX / IF-CUSUM (current fallback)       12.5%     4.9%     [0.5, 26.8]    0.0%     8   13.7   156.9
+Fusion-NARX / held-out threshold only           22.2%     0.0%     [0.0, 39.2]   23.3%    16    7.1     0.0
+Fusion-NARX / run labeling only                 13.1%     7.2%     [1.2, 25.9]    0.0%     8   17.1   196.3
+Fusion-NARX / PA-IF-CUSUM (proposed)            28.5%     0.0%     [0.0, 57.7]   30.0%    16    9.5     0.0
+
+FNN / Base IQR (published rule)                 38.7%    19.8%     [1.2, 82.9]   40.0%     8   12.9     1.0
+FNN / Base IQR + run labeling                   44.8%    31.8%     [5.0, 88.5]   46.7%     8   16.5     5.0
+FNN / IF-CUSUM (current fallback)               11.8%     4.5%     [0.5, 25.2]    0.0%     8   13.8   171.4
+FNN / held-out threshold only                   20.7%     0.0%     [0.0, 26.9]   23.3%    18    6.7     0.0
+FNN / run labeling only                         12.4%     6.8%     [1.1, 24.6]    0.0%     8   17.1   210.6
+FNN / PA-IF-CUSUM (proposed)                    26.1%     0.0%     [0.0, 45.4]   23.3%    18    8.9     0.0
+
+Fusion-FNN / Base IQR (published rule)          35.6%    17.8%     [1.1, 75.7]   36.7%     8   12.7     6.0
+Fusion-FNN / Base IQR + run labeling            39.5%    27.2%     [4.2, 78.7]   40.0%     8   16.3    14.0
+Fusion-FNN / IF-CUSUM (current fallback)        12.8%     4.7%     [0.3, 28.5]    0.0%     8   13.1   142.2
+Fusion-FNN / held-out threshold only            21.2%     0.0%     [0.0, 35.6]   23.3%    18    6.9     0.0
+Fusion-FNN / run labeling only                  13.4%     7.3%     [1.1, 26.9]    0.0%     8   16.6   181.5
+Fusion-FNN / PA-IF-CUSUM (proposed)             26.5%     0.0%     [0.0, 51.2]   26.7%    18    9.0     0.0
+
+Paired: PA-IF-CUSUM minus published Base IQR (F1 pp), Holm over 8 tests in this set
+  NARX         diff  -8.57pp (95% CI [-20.64, +3.51]) d_z=-0.26  t p=1.58e-01 (Holm 8.90e-01)  Wilcoxon p=9.87e-01 (Holm 1.00e+00)  better/worse/equal 12/10/8
+  Fusion-NARX  diff  -5.77pp (95% CI [-17.50, +5.97]) d_z=-0.18  t p=3.23e-01 (Holm 1.00e+00)  Wilcoxon p=8.84e-01 (Holm 1.00e+00)  better/worse/equal 13/9/8
+  FNN          diff -12.60pp (95% CI [-24.53, -0.68]) d_z=-0.39  t p=3.90e-02 (Holm 3.12e-01)  Wilcoxon p=1.48e-01 (Holm 8.90e-01)  better/worse/equal 10/12/8
+  Fusion-FNN   diff  -9.10pp (95% CI [-20.63, +2.44]) d_z=-0.29  t p=1.18e-01 (Holm 8.24e-01)  Wilcoxon p=6.38e-01 (Holm 1.00e+00)  better/worse/equal 10/12/8
+Paired: PA-IF-CUSUM minus current IF-CUSUM (F1 pp)
+  NARX         diff +10.59pp  better/worse/equal 14/8/8
+  Fusion-NARX  diff +16.02pp  better/worse/equal 14/8/8
+  FNN          diff +14.31pp  better/worse/equal 12/10/8
+  Fusion-FNN   diff +13.68pp  better/worse/equal 12/10/8
+Positions where the halt changed no reported value (undetectable by any value-based detector):
+  NARX         zero-effect positions: 7 of 30; PA F1 at those positions: [0.0, 0.0, 0.0, 0.0]...; mean fraction of window changed = 0.46
+
+==============================================================================================================
+CONFIRMATION positions (seeds 100-129, unused during design)
+==============================================================================================================
+model / variant                               mean F1   median             IQR    >50%  F1=0     TP      FP
+NARX / Base IQR (published rule)                45.9%    65.5%     [0.0, 83.4]   53.3%    10   16.6     3.1
+NARX / Base IQR + run labeling                  49.5%    69.3%     [0.0, 86.7]   56.7%    10   19.9     7.1
+NARX / IF-CUSUM (current fallback)              23.5%    30.4%     [0.0, 43.9]    3.3%    10   17.6    79.4
+NARX / held-out threshold only                  13.3%     0.0%      [0.0, 0.0]   13.3%    24    4.6     0.0
+NARX / run labeling only                        22.7%    29.4%     [0.0, 40.6]    0.0%    10   20.5   106.9
+NARX / PA-IF-CUSUM (proposed)                   15.6%     0.0%      [0.0, 0.0]   16.7%    24    5.7     0.0
+
+Fusion-NARX / Base IQR (published rule)         43.7%    60.0%     [0.0, 81.6]   53.3%    10   17.4     9.1
+Fusion-NARX / Base IQR + run labeling           41.2%    56.3%     [0.0, 73.4]   53.3%    10   20.4    24.8
+Fusion-NARX / IF-CUSUM (current fallback)       15.6%    19.4%     [0.0, 29.8]    0.0%    10   17.8   158.2
+Fusion-NARX / held-out threshold only           13.3%     0.0%      [0.0, 0.0]   13.3%    24    4.6     0.0
+Fusion-NARX / run labeling only                 15.3%    19.2%     [0.0, 28.0]    0.0%    10   20.6   197.4
+Fusion-NARX / PA-IF-CUSUM (proposed)            15.6%     0.0%      [0.0, 0.0]   16.7%    24    5.7     0.0
+
+FNN / Base IQR (published rule)                 48.8%    68.7%     [0.0, 89.9]   53.3%    10   17.4     1.0
+FNN / Base IQR + run labeling                   51.6%    72.3%     [0.0, 91.1]   56.7%    10   20.4     5.0
+FNN / IF-CUSUM (current fallback)               14.7%    18.2%     [0.0, 28.0]    0.0%    10   17.8   173.1
+FNN / held-out threshold only                   12.8%     0.0%      [0.0, 0.0]   13.3%    24    4.3     0.0
+FNN / run labeling only                         14.5%    18.2%     [0.0, 26.5]    0.0%    10   20.7   212.8
+FNN / PA-IF-CUSUM (proposed)                    15.1%     0.0%      [0.0, 0.0]   16.7%    24    5.3     0.0
+
+Fusion-FNN / Base IQR (published rule)          44.6%    60.1%     [0.0, 84.3]   53.3%    10   17.1     6.1
+Fusion-FNN / Base IQR + run labeling            45.8%    63.2%     [0.0, 82.0]   53.3%    10   20.2    14.2
+Fusion-FNN / IF-CUSUM (current fallback)        16.5%    20.8%     [0.0, 30.9]    0.0%    10   17.6   143.3
+Fusion-FNN / held-out threshold only            13.5%     0.0%      [0.0, 0.0]   13.3%    23    4.6     0.0
+Fusion-FNN / run labeling only                  16.0%    20.4%     [0.0, 28.7]    0.0%    10   20.5   182.6
+Fusion-FNN / PA-IF-CUSUM (proposed)             16.4%     0.0%      [0.0, 0.0]   16.7%    23    5.8     0.0
+
+Paired: PA-IF-CUSUM minus published Base IQR (F1 pp), Holm over 8 tests in this set
+  NARX         diff -30.28pp (95% CI [-45.08, -15.49]) d_z=-0.76  t p=2.40e-04 (Holm 1.68e-03)  Wilcoxon p=1.41e-03 (Holm 4.23e-03)  better/worse/equal 5/15/10
+  Fusion-NARX  diff -28.11pp (95% CI [-42.86, -13.36]) d_z=-0.71  t p=5.28e-04 (Holm 2.65e-03)  Wilcoxon p=2.49e-03 (Holm 4.39e-03)  better/worse/equal 5/15/10
+  FNN          diff -33.61pp (95% CI [-49.16, -18.06]) d_z=-0.81  t p=1.27e-04 (Holm 1.01e-03)  Wilcoxon p=7.71e-04 (Holm 3.09e-03)  better/worse/equal 4/16/10
+  Fusion-FNN   diff -28.29pp (95% CI [-42.88, -13.69]) d_z=-0.72  t p=4.41e-04 (Holm 2.65e-03)  Wilcoxon p=2.20e-03 (Holm 4.39e-03)  better/worse/equal 5/15/10
+Paired: PA-IF-CUSUM minus current IF-CUSUM (F1 pp)
+  NARX         diff  -7.86pp  better/worse/equal 6/14/10
+  Fusion-NARX  diff  -0.02pp  better/worse/equal 6/14/10
+  FNN          diff  +0.44pp  better/worse/equal 6/14/10
+  Fusion-FNN   diff  -0.16pp  better/worse/equal 6/14/10
+Positions where the halt changed no reported value (undetectable by any value-based detector):
+  NARX         zero-effect positions: 9 of 30; PA F1 at those positions: [0.0, 0.0, 0.0, 0.0]...; mean fraction of window changed = 0.53

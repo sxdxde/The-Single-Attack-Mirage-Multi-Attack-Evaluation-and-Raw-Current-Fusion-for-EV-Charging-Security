@@ -1,0 +1,123 @@
+{
+ "n_positions": 30,
+ "window_steps": 60,
+ "window_rule": "[onset-10, onset+50)",
+ "rate_steps_per_s": 20.0,
+ "compression": 6000.0,
+ "predicted_delay_steps": 4,
+ "n_detected": 22,
+ "n_idle": 5,
+ "n_changed_below_bound": 3,
+ "idle_positions": [
+  54,
+  56,
+  57,
+  62,
+  63
+ ],
+ "changed_below_bound_positions": [
+  48,
+  53,
+  69
+ ],
+ "mean_delay_steps": 13.818181818181818,
+ "min_delay_steps": 4,
+ "max_delay_steps": 38,
+ "mean_delay_s_measured": 0.6910458636363636,
+ "range_delay_s_measured": [
+  0.19999100000000003,
+  1.900188
+ ],
+ "n_detected_agreeing_with_prediction": 11,
+ "disagreeing_positions": [
+  {
+   "seed": 43,
+   "delay_steps": 9.0,
+   "first_changed": 1405.0,
+   "onset": 1405,
+   "delay_from_first_changed": 9.0
+  },
+  {
+   "seed": 47,
+   "delay_steps": 22.0,
+   "first_changed": 288.0,
+   "onset": 270,
+   "delay_from_first_changed": 4.0
+  },
+  {
+   "seed": 50,
+   "delay_steps": 27.0,
+   "first_changed": 2185.0,
+   "onset": 2173,
+   "delay_from_first_changed": 15.0
+  },
+  {
+   "seed": 51,
+   "delay_steps": 35.0,
+   "first_changed": 1069.0,
+   "onset": 1069,
+   "delay_from_first_changed": 35.0
+  },
+  {
+   "seed": 59,
+   "delay_steps": 6.0,
+   "first_changed": 2196.0,
+   "onset": 2194,
+   "delay_from_first_changed": 4.0
+  },
+  {
+   "seed": 60,
+   "delay_steps": 38.0,
+   "first_changed": 518.0,
+   "onset": 484,
+   "delay_from_first_changed": 4.0
+  },
+  {
+   "seed": 61,
+   "delay_steps": 20.0,
+   "first_changed": 1176.0,
+   "onset": 1176,
+   "delay_from_first_changed": 20.0
+  },
+  {
+   "seed": 65,
+   "delay_steps": 37.0,
+   "first_changed": 518.0,
+   "onset": 485,
+   "delay_from_first_changed": 4.0
+  },
+  {
+   "seed": 67,
+   "delay_steps": 23.0,
+   "first_changed": 2185.0,
+   "onset": 2177,
+   "delay_from_first_changed": 15.0
+  },
+  {
+   "seed": 68,
+   "delay_steps": 38.0,
+   "first_changed": 1387.0,
+   "onset": 1353,
+   "delay_from_first_changed": 4.0
+  },
+  {
+   "seed": 71,
+   "delay_steps": 5.0,
+   "first_changed": 2650.0,
+   "onset": 2649,
+   "delay_from_first_changed": 4.0
+  }
+ ],
+ "all_window_flags_equal_laptop": true,
+ "max_eoe_diff_vs_laptop": 9.715046478397937e-08,
+ "flags_outside_halt_total": 0,
+ "monitor": {
+  "throttled_before_all_0x0": true,
+  "throttled_after_all_0x0": true,
+  "throttled_all_ok": true,
+  "temp_c_max": 71.1,
+  "arm_mhz_min": 600.1,
+  "arm_mhz_max": 1800.5,
+  "discarded_runs": 0
+ }
+}

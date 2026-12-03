@@ -1,0 +1,4 @@
+change tol 0.001  primary (42-71)    positions with any changed step: 23/30 | (a) per-step oracle  52.7% | (b) oracle + q=5 sliding  42.2% | (c) oracle + run labeling  51.5%   (mean F1 over all 30 positions)
+change tol 0.001  confirm (100-129)  positions with any changed step: 21/30 | (a) per-step oracle  56.6% | (b) oracle + q=5 sliding  49.3% | (c) oracle + run labeling  56.1%   (mean F1 over all 30 positions)
+change tol 0.01  primary (42-71)    positions with any changed step: 23/30 | (a) per-step oracle  50.3% | (b) oracle + q=5 sliding  39.7% | (c) oracle + run labeling  49.2%   (mean F1 over all 30 positions)
+change tol 0.01  confirm (100-129)  positions with any changed step: 21/30 | (a) per-step oracle  55.8% | (b) oracle + q=5 sliding  48.4% | (c) oracle + run labeling  55.2%   (mean F1 over all 30 positions)

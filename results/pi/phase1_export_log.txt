@@ -1,0 +1,6 @@
+UB=0.1421038136 LB=-0.1148153618 k=5.0 q=5
+Table III cross-check: FNN Base IQR mean F1 = 38.72% (paper: 38.7%), max |F1 - logged| over 30 seeds = 0.00e+00
+clean flags: 1; attacked flags per seed (min/max): 1/37; halt_len=40
+     5556 B  sha256=221bca8ea356dafaba7cdd80469876e31cdc8ddc8ed058f214ff12c72763b488  model_fnn_s42.npz
+   934232 B  sha256=d49db4f8d0e58ac7aa868cdbfe6fffb850934461daca0b8d279a4171db20474f  test_data.npz
+  1216500 B  sha256=c717dbe2bc86b4cc17f59fb6d2e1320af713269fd510037785ce89b92fc21837  reference_outputs.npz

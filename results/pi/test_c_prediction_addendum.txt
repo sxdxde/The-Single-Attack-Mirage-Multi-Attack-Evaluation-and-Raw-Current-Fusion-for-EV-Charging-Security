@@ -1,0 +1,19 @@
+ADDENDUM (written before the windowed Test C run, after the first full-stream run was stopped by the user)
+===================================================================================================
+The first Test C run replayed the full 2,822-step streams. It was stopped at 4 of 30 positions on the
+user's instruction to shorten the demo. Its partial logs are kept in results/pi/aborted_fullstream/ and are
+not used for any result.
+
+The prediction in test_c_prediction.txt is unchanged: first flag at onset+4, delay 4 steps, 0.20 s at 20 steps/s,
+compression 6,000x.
+
+Windowed replay design (fixed before running, same rule for all 30 positions):
+  window = steps [onset-10, onset+50), 60 steps, replayed at 20 steps/s (3 s per position).
+  The detector state (persistence counter) starts at zero at the window start. The window never sees the
+  halt mask: it is used only to choose which 60 rows to release.
+  Check after the run: window flags must equal the laptop reference flags over the same steps.
+Test D positions (rule fixed before running, chosen from the Test C categories): the lowest seed in each of
+  (1) detected, (2) idle (no reported value changed), (3) changed_below_bound; if no position is in category 3,
+  the lowest seed among detected positions whose delay differs from the prediction; if none, the second detected.
+  Test D uses the same 60 step windows.
+2026-11-08T03:59:59Z

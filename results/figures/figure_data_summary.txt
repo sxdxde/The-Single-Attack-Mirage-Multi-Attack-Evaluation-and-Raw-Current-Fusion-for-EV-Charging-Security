@@ -1,0 +1,35 @@
+==============================================================================
+  Paper Figure Generation — data provenance
+==============================================================================
+  train rows: 3,806,411   estim rows: 1,635,528
+  excerpt length used for time-series figures: 3,000
+  checkpoint suffix: '_seed42'
+  NARX        -> checkpoints/narx_best_seed42.pt, scalers_seed42.pkl  (Figs. 3, 4, 5 and the NARX panel of Fig. 6)
+  Fusion-NARX -> checkpoints/fusion_narx_best_seed42.pt, fusion_narx_scalers_seed42.pkl  (Fig. 6)
+  FNN         -> checkpoints/fnn_best_seed42.pt, fnn_scalers_seed42.pkl  (Fig. 6)
+  Attention-BiLSTM -> checkpoints/bilstm_best.pt; LSTM classifier -> lstm_classifier_best.pt (no seeded checkpoints exist)
+
+[DONE] fig01_energy_delivered.png
+[DONE] fig02_narx_train_actual_vs_estimated.png
+[DONE] fig03_narx_train_eoe.png
+[DONE] fig04_narx_estim_clean_actual_vs_estimated.png
+[DONE] fig05_narx_estim_clean_eoe.png
+[DONE] fig06_narx_estim_attacked_actual_vs_estimated.png
+[DONE] fig07_narx_estim_attacked_eoe.png
+[DONE] fig08_narx_detection_threshold.png
+[DONE] fig09_noise_floor_comparison.png
+[DONE] fig10_model_comparison_extended.png
+[DONE] fig11_confusion_matrices_grid.png
+
+==============================================================================
+  Final metrics used in figures (cite these exact numbers in text)
+==============================================================================
+  NARX+IF-CUSUM            Acc=99.42%  Prec=94.83%  Rec=99.00%  F1=96.87%  TP=30181 FP=1644 FN=305 TN=305034
+  Fusion-NARX+IF-CUSUM     Acc=99.45%  Prec=95.01%  Rec=99.15%  F1=97.04%  TP=30228 FP=1586 FN=258 TN=305092
+  BiLSTM+IF-CUSUM          Acc=99.38%  Prec=95.46%  Rec=97.83%  F1=96.63%  TP=28990 FP=1380 FN=643 TN=296363
+  FNN+IF-CUSUM             Acc=99.43%  Prec=94.75%  Rec=99.19%  F1=96.92%  TP=30239 FP=1674 FN=247 TN=305004
+  LSTM-Classifier          Acc=99.79%  Prec=98.15%  Rec=99.51%  F1=98.82%  TP=29487 FP=556 FN=146 TN=297187
+
+  NARX clean EoE noise floor : mean=1.918754e-02  std=4.920258e-02
+  Fusion-NARX clean EoE noise floor : mean=2.192542e-02  std=4.775423e-02
+  NARX calibrated CUSUM: k=8.808098e-03  h=3.230517e-01

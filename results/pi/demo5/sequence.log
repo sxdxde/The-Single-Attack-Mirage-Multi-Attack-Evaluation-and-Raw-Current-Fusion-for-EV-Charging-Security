@@ -1,0 +1,7 @@
+10:07:46 start, lead-in 45s, rate 0.6 steps/s
+10:08:31 before plain FNN: get_throttled=0x0 temp=62.8'C
+  step 0/200
+first flag steps: [122 123 124 125 126 127 128 129 130 131]  total flags: 18
+10:14:03 after plain FNN: get_throttled=0x0 temp=62.3'C
+10:14:03 holding the final frame 150s
+10:16:33 before Fusion-FNN: get_throttled=0x0 temp=62.3'C

@@ -1,0 +1,45 @@
+[INFO] NARX input size: 14
+[INFO] Split sizes — train: 5489, val: 1176, test: 1177
+       estim: 2822
+
+[INFO] Device : cuda
+[INFO] Model  : FNNNet  input=14  hidden=10  (no autoregressive feedback)
+[INFO] Params : 161
+
+/home/cs24d0010/FDI/src/train/train_fnn.py:180: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  model.load_state_dict(torch.load(os.path.join(CKPT_DIR, f"fnn_best{ckpt_suffix}.pt"), map_location=DEVICE))
+Epoch   10/200  train_loss=1.360487e-02  val_loss=2.950333e-02  EarlyStop=0/20
+Epoch   20/200  train_loss=3.687024e-03  val_loss=1.108986e-02  EarlyStop=0/20
+Epoch   30/200  train_loss=2.076919e-03  val_loss=8.377569e-03  EarlyStop=0/20
+Epoch   40/200  train_loss=1.953453e-03  val_loss=8.086809e-03  EarlyStop=0/20
+Epoch   50/200  train_loss=1.929550e-03  val_loss=7.960925e-03  EarlyStop=0/20
+Epoch   60/200  train_loss=1.903142e-03  val_loss=7.820571e-03  EarlyStop=0/20
+Epoch   70/200  train_loss=1.860972e-03  val_loss=7.669789e-03  EarlyStop=0/20
+Epoch   80/200  train_loss=1.813100e-03  val_loss=7.517665e-03  EarlyStop=0/20
+Epoch   90/200  train_loss=1.767139e-03  val_loss=7.370318e-03  EarlyStop=0/20
+Epoch  100/200  train_loss=1.724995e-03  val_loss=7.226473e-03  EarlyStop=0/20
+Epoch  110/200  train_loss=1.686066e-03  val_loss=7.096113e-03  EarlyStop=0/20
+Epoch  120/200  train_loss=1.653982e-03  val_loss=6.976265e-03  EarlyStop=0/20
+Epoch  130/200  train_loss=1.619997e-03  val_loss=6.866259e-03  EarlyStop=0/20
+Epoch  140/200  train_loss=1.592670e-03  val_loss=6.767556e-03  EarlyStop=0/20
+Epoch  150/200  train_loss=1.568369e-03  val_loss=6.675544e-03  EarlyStop=0/20
+Epoch  160/200  train_loss=1.546184e-03  val_loss=6.598530e-03  EarlyStop=0/20
+Epoch  170/200  train_loss=1.526894e-03  val_loss=6.530987e-03  EarlyStop=0/20
+Epoch  180/200  train_loss=1.508946e-03  val_loss=6.471768e-03  EarlyStop=0/20
+Epoch  190/200  train_loss=1.493683e-03  val_loss=6.417773e-03  EarlyStop=0/20
+Epoch  200/200  train_loss=1.481847e-03  val_loss=6.374965e-03  EarlyStop=0/20
+
+[INFO] Training finished in 235.3s
+[DONE] Per-epoch loss history -> /home/cs24d0010/FDI/results/training_curves/fnn_best_matched_seed42.csv
+
+══════════════════════════════════════════
+  FNN Baseline Performance (MSE, original scale, kWh/timestamp)
+══════════════════════════════════════════
+  Train  MSE : 1.456807e-03
+  Val    MSE : 6.374965e-03
+  Test   MSE : 1.230429e-02
+  Estim  MSE : 4.553243e-03
+══════════════════════════════════════════
+
+[DONE] Best model : /home/cs24d0010/FDI/checkpoints/fnn_best_matched_seed42.pt
+[DONE] Scalers    : /home/cs24d0010/FDI/checkpoints/fnn_scalers_matched_seed42.pkl

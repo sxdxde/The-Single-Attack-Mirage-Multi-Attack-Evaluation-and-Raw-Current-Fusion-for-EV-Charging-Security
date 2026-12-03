@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge FDI Dashboard</title>
+<style>
+  :root{--bg:#f7f7f5;--panel:#fff;--ink:#222;--mid:#6b6b6b;--line:#d9d9d4;--blue:#0072B2;--ok:#2EB88A;--bad:#C62828;--amber:#E69F00;--green:#2EB88A}
+  @media (prefers-color-scheme: dark){:root{--bg:#15171a;--panel:#1e2125;--ink:#e8e8e4;--mid:#9a9a95;--line:#34383d;--blue:#56b4e9;--ok:#4cd6a4;--bad:#ff6b6b;--amber:#f0b94a;--green:#4cd6a4}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Georgia,"Times New Roman",serif}
+  header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+  h1{font-size:18px;margin:0;font-weight:600}.sub{color:var(--mid);font-size:13px}
+  main{max-width:1150px;margin:0 auto;padding:14px 18px;display:grid;gap:14px}
+  .cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  .k{font-size:12px;color:var(--mid);text-transform:uppercase;letter-spacing:.04em}
+  .v{font-size:26px;font-variant-numeric:tabular-nums;margin-top:2px}.v small{font-size:13px;color:var(--mid)}
+  .light{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--mid);vertical-align:-2px;margin-right:6px}
+  .light.ok{background:var(--ok)}.light.bad{background:var(--bad)}.light.idle{background:var(--mid)}
+  canvas{width:100%;height:120px;display:block}canvas.big{height:200px}
+  .t{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mid)}
+  .legend{font-size:12px;color:var(--mid);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+  .sw{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .model{font-size:16px;font-weight:600;margin:6px 0 2px}
+  table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+  .wrap{overflow-x:auto}.miss{color:var(--bad)}
+  @media (max-width:560px){main{padding:10px 12px}.v{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Edge deployment on a Raspberry Pi 4: live view on the Mac</h1>
+  <div class="sub">Replay of recorded data (not hardware in the loop). The reported value is set to zero in one halt window. The detector sees only the reported values.</div></div>
+  <div class="card" style="margin-left:auto"><div class="k">Pi health</div><span id="light" class="light"></span><b id="lighttxt">no data</b></div>
+  <div class="sub" id="conn">connecting&hellip;</div>
+</header>
+<main>
+  <div class="cards">
+    <div class="card"><div class="k">CPU temperature</div><div class="v" id="v_temp">&mdash;</div></div>
+    <div class="card"><div class="k">Throttle flag</div><div class="v" id="v_thr">&mdash;</div></div>
+    <div class="card"><div class="k">CPU frequency</div><div class="v" id="v_freq">&mdash;</div></div>
+    <div class="card"><div class="k">Load per core (%)</div><div class="v" id="v_load">&mdash;</div></div>
+    <div class="card"><div class="k">RAM used</div><div class="v" id="v_ram">&mdash;</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="k">Detector (Base IQR bound, q = 5 persistence)</div>
+    <div class="model" id="d_label">waiting for a replay</div><div class="sub" id="d_speed"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card"><div class="k">Pi alarm</div><div class="v"><span id="al" class="light idle"></span><span id="at" style="font-size:20px">idle</span></div></div>
+      <div class="card"><div class="k">Last EoE / IQR bound</div><div class="v" id="d_eoe">&mdash;</div></div>
+      <div class="card"><div class="k">Step</div><div class="v" id="d_step">&mdash;</div></div>
+      <div class="card"><div class="k">Detection delay</div><div class="v" id="d_delay">&mdash;</div></div>
+      <div class="card"><div class="k">Flags inside / outside attack</div><div class="v" id="d_flags">&mdash;</div></div>
+      <div class="card"><div class="k">Link RTT (ms)</div><div class="v" id="d_rtt">&mdash;</div></div>
+    </div>
+    <div class="t" style="margin-top:10px"><span>Error of estimation (EoE) over the replay</span></div>
+    <canvas id="c_eoe" class="big"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--blue)"></i>EoE</span>
+      <span><i class="sw" style="background:var(--ink)"></i>IQR bound</span>
+      <span><i class="sw" style="background:var(--amber);opacity:.4"></i>attacked window (halt, ground truth of the replay)</span>
+      <span><i class="sw" style="background:var(--bad)"></i>flagged step</span>
+    </div>
+    <div class="t" style="margin-top:10px"><span>Energy per 5 min step (kWh)</span></div>
+    <canvas id="c_y" class="big"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--blue)"></i>reported value (attacked)</span>
+      <span><i class="sw" style="background:var(--mid)"></i>true value</span>
+      <span><i class="sw" style="background:var(--green)"></i>estimate from the model</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel"><div class="t"><span>CPU temperature (&deg;C), limit 70</span><span>last 6 min</span></div><canvas id="h_temp"></canvas></div>
+    <div class="panel"><div class="t"><span>CPU frequency (MHz)</span><span>last 6 min</span></div><canvas id="h_freq"></canvas></div>
+    <div class="panel"><div class="t"><span>Load per core (%)</span><span>last 6 min</span></div><canvas id="h_load"></canvas>
+      <div class="legend"><span style="color:#0072B2">core 0</span><span style="color:#D55E00">core 1</span><span style="color:#2EB88A">core 2</span><span style="color:#E69F00">core 3</span></div></div>
+    <div class="panel"><div class="t"><span>RAM used (MB)</span><span>last 6 min</span></div><canvas id="h_ram"></canvas></div>
+  </div>
+  <div class="sub">Health light: red if temperature &gt; 70 &deg;C or the throttle flag is not 0x0.</div>
+
+  <div class="panel wrap">
+    <h2 style="margin:0 0 6px;font-size:14px;font-weight:600">Detection delay per run (predicted from q = 5: 4 steps)</h2>
+    <table id="tbl"><thead><tr><th>Model</th><th>Position</th><th>Seed</th><th>Onset</th><th>First flag</th><th>Delay (steps)</th><th>Delay (s)</th></tr></thead><tbody></tbody></table>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let run = null, results = {}, health = [], lastHealthAt = 0, pending = false;
+const HN = 360, CORE = ['#0072B2','#D55E00','#2EB88A','#E69F00'];
+
+function chart(id, series, colors, lo, hi, o){
+  o = o || {}; const c = $(id), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  c.width = Math.round(r.width*d); c.height = Math.round(r.height*d);
+  const g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+  const w=r.width, h=r.height, L=40, R=6, T=6, B=o.xmax?20:4, pw=w-L-R, ph=h-T-B, N=o.N||120;
+  const Y = v => T + ph*(1-(Math.min(Math.max(v,lo),hi)-lo)/(hi-lo));
+  const X = (i,len) => o.xmax ? L+pw*i/o.xmax : L+pw*(i+N-len)/(N-1);
+  g.font='11px Georgia,serif'; g.lineWidth=1; g.strokeStyle=css('--line'); g.fillStyle=css('--mid');
+  if(o.shade){ const x0=L+pw*o.shade[0]/o.xmax, x1=L+pw*o.shade[1]/o.xmax; g.fillStyle=css('--amber'); g.globalAlpha=.25; g.fillRect(x0,T,Math.max(2,x1-x0),ph); g.globalAlpha=1; g.fillStyle=css('--mid'); }
+  [lo,(lo+hi)/2,hi].forEach(v=>{ g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(w-R,Y(v)); g.stroke(); g.fillText((+v.toFixed(2)).toString(),2,Y(v)+4); });
+  if(o.xmax){ for(let k=0;k<=4;k++){ const s=Math.round(o.xmax*k/4); g.fillText(s,L+pw*s/o.xmax-8,h-5); } }
+  if(o.ref!=null){ g.setLineDash([6,4]); g.strokeStyle=css('--ink'); g.lineWidth=1.3; g.beginPath(); g.moveTo(L,Y(o.ref)); g.lineTo(w-R,Y(o.ref)); g.stroke(); g.setLineDash([]); g.lineWidth=1; }
+  series.forEach((s,si)=>{ g.strokeStyle=colors[si]; g.lineWidth=1.5; g.setLineDash((o.dash&&o.dash[si])?[4,3]:[]); g.beginPath(); let st=false;
+    s.forEach((v,i)=>{ if(v==null) return; const x=X(o.xs?o.xs[i]:i,s.length), y=Y(v); if(!st){g.moveTo(x,y);st=true}else g.lineTo(x,y); }); g.stroke(); g.setLineDash([]); });
+  if(o.flags){ g.fillStyle=css('--bad'); o.flags.forEach((f,i)=>{ if(f){ const x=X(o.xs[i],o.flags.length); g.fillRect(x-1,T+ph-7,2.5,7); } }); }
+}
+function draw(){
+  if(!run) return;
+  const m=run.meta, n=m.n, ub=m.ub||0.142, xs=Array.from({length:n},(_,i)=>i), up=run.upto;
+  const sh=[m.onset, m.end];
+  const eoe=run.eoe.slice(0,up), ymaxE=Math.max(0.5, Math.max(...eoe.filter(v=>v!=null),0)*1.15, ub*2.2);
+  chart('c_eoe',[run.eoe],[css('--blue')],0,+ymaxE.toFixed(2),{xmax:n-1,xs:xs,ref:ub,flags:run.flag,shade:sh});
+  const vals=[].concat(run.y,run.yo,run.yhat).filter(v=>v!=null), ymaxY=Math.max(0.6,Math.max(...vals,0)*1.1), yminY=Math.min(0,Math.min(...vals,0)*1.1);
+  chart('c_y',[run.yo,run.yhat,run.y],[css('--mid'),css('--green'),css('--blue')],+yminY.toFixed(2),+ymaxY.toFixed(2),{xmax:n-1,xs:xs,shade:sh,dash:[true,false,false]});
+}
+function drawHealth(){
+  if(!health.length) return;
+  const l=health[health.length-1], o={N:HN};
+  chart('h_temp',[health.map(e=>e.temp_c)],[css('--blue')],40,90,Object.assign({ref:70},o));
+  chart('h_freq',[health.map(e=>e.arm_mhz)],[css('--blue')],0,2000,o);
+  chart('h_load',[0,1,2,3].map(i=>health.map(e=>e.load[i])),CORE,0,100,o);
+  chart('h_ram',[health.map(e=>e.ram_used_mb)],[css('--blue')],0,Math.max(1000,Math.ceil(Math.max(...health.map(e=>e.ram_used_mb))/500)*500),o);
+  $('v_temp').textContent=l.temp_c.toFixed(1)+' °C'; $('v_thr').textContent=l.throttled; $('v_freq').textContent=Math.round(l.arm_mhz)+' MHz';
+  $('v_load').textContent=l.load.map(x=>Math.round(x)).join(' / '); $('v_ram').textContent=Math.round(l.ram_used_mb)+' MB';
+}
+function updateLight(){
+  const l=$('light'), t=$('lighttxt'), last=health[health.length-1];
+  if(!last || Date.now()-lastHealthAt>3500){ l.className='light'; t.textContent='no data'; return; }
+  const bad = last.temp_c>70 || last.throttled!=='0x0';
+  l.className='light '+(bad?'bad':'ok'); t.textContent = bad ? (last.temp_c>70 ? 'over 70 °C' : 'throttled '+last.throttled) : 'healthy';
+}
+setInterval(updateLight,1000);
+function renderTable(){
+  const tb=document.querySelector('#tbl tbody'); tb.innerHTML='';
+  Object.keys(results).forEach(k=>{ const r=results[k], tr=document.createElement('tr'), d=r.delay_steps;
+    tr.innerHTML=`<td>${r.model||'live link'}</td><td>${r.seed-42}</td><td>${r.seed}</td><td>${r.onset ?? ''}</td><td>${r.first_flag ?? '&mdash;'}</td>`+
+      `<td class="${d==null?'miss':''}">${d==null?'not detected':d}</td><td>${d==null?'&mdash;':(r.delay_s).toFixed(2)}</td>`; tb.appendChild(tr); });
+}
+function RK(ev){ return (ev.model||'')+ev.pos; }
+function onEvent(ev){
+  if(ev.t==='health'){ health.push(ev); while(health.length>HN) health.shift(); lastHealthAt=Date.now(); drawHealth(); updateLight(); return; }
+  if(ev.t==='snapshot'){ results=ev.results||{}; renderTable();
+    if(ev.health&&ev.health.length){ health.length=0; ev.health.slice(-HN).forEach(e=>health.push(e)); lastHealthAt=health[health.length-1].mac_wall*1000; drawHealth(); updateLight(); } return; }
+  if(ev.t==='run_start'){
+    const n=ev.n; run={meta:ev, eoe:new Array(n).fill(null), y:new Array(n).fill(null), yo:new Array(n).fill(null), yhat:new Array(n).fill(null),
+      flag:new Array(n).fill(0), upto:0, fin:0, fout:0, first:null};
+    $('d_label').textContent = ev.label || ((ev.model||'live link')+', seed '+ev.seed);
+    const comp = ev.rate ? Math.round(300*ev.rate) : null;
+    $('d_speed').textContent = ev.rate ? ('Replay speed '+ev.rate+' steps/s: one step is a 5 min report, so time is compressed '+comp+' times.') : '';
+    $('d_delay').innerHTML='<small>no attack yet</small>'; $('al').className='light ok'; $('at').textContent='normal'; $('d_flags').innerHTML='0 <small>/ 0</small>';
+  } else if(ev.t==='step' && run){
+    const m=run.meta;
+    run.eoe[ev.seq]=ev.eoe; run.y[ev.seq]=ev.y==null?null:ev.y; run.yo[ev.seq]=ev.y_orig==null?null:ev.y_orig; run.yhat[ev.seq]=ev.yhat==null?null:ev.yhat;
+    run.flag[ev.seq]=ev.flag; run.upto=Math.max(run.upto,ev.seq+1);
+    $('d_step').innerHTML=ev.seq+' <small>of '+m.n+'</small>';
+    $('d_eoe').innerHTML=ev.eoe.toFixed(3)+' <small>/ '+(m.ub!=null?(+m.ub).toFixed(3):'?')+'</small>';
+    $('d_rtt').textContent = ev.link_rtt_ms==null ? '—' : ev.link_rtt_ms.toFixed(1);
+    $('al').className='light '+(ev.flag?'bad':'ok'); $('at').textContent = ev.flag ? 'ALARM' : (run.first!=null ? 'normal now' : 'normal');
+    if(ev.flag){ if(ev.seq>=m.onset && ev.seq<m.end) run.fin++; else run.fout++; $('d_flags').innerHTML=run.fin+' <small>/ '+run.fout+'</small>'; }
+    if(ev.flag && ev.seq>=m.onset && run.first==null){
+      run.first=ev.seq; const d=ev.seq-m.onset;
+      $('d_delay').innerHTML=d+' steps <small>= '+(d*5)+' min recorded, '+(m.rate?(d/m.rate).toFixed(1)+' s in replay':'')+'</small>';
+      results[RK(ev)]={seed:m.seed, model:m.model, onset:m.onset, first_flag:ev.seq, delay_steps:d, delay_s:m.rate?d/m.rate:null}; renderTable();
+    }
+  } else if(ev.t==='run_end' && run){
+    if(run.first==null){ const m=run.meta; $('d_delay').innerHTML='<small>not detected</small>';
+      results[RK(ev)]={seed:m.seed,model:m.model,onset:m.onset,first_flag:null,delay_steps:null,delay_s:null}; renderTable(); }
+  }
+  if(!pending){ pending=true; requestAnimationFrame(()=>{pending=false;draw()}); }
+}
+const es = new EventSource('/events');
+es.onopen = ()=>{ $('conn').textContent='live'; };
+es.onerror = ()=>{ $('conn').textContent='disconnected, retrying'; };
+es.onmessage = m => onEvent(JSON.parse(m.data));
+window.addEventListener('resize', ()=>{ draw(); drawHealth(); });
+</script>
+</body>
+</html>
